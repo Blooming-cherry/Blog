@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+<meta name="theme-color" content="#222">
+<meta name="generator" content="Hexo 8.1.1">
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+<link rel="stylesheet" href="/lib/font-awesome/css/all.min.css">
+
+<script id="hexo-configurations">
+    var NexT = window.NexT || {};
+    var CONFIG = {"hostname":"adaydream.cn","root":"/","scheme":"Muse","version":"7.8.0","exturl":false,"sidebar":{"position":"left","display":"hide","padding":18,"offset":12,"onmobile":false},"copycode":{"enable":true,"show_result":true,"style":null},"back2top":{"enable":true,"sidebar":false,"scrollpercent":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"fancybox":false,"mediumzoom":true,"lazyload":true,"pangu":true,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"algolia":{"hits":{"per_page":10},"labels":{"input_placeholder":"Search for Posts","hits_empty":"We didn't find any results for the search: ${query}","hits_stats":"${hits} results found in ${time} ms"}},"localsearch":{"enable":true,"trigger":"auto","top_n_per_article":1,"unescape":false,"preload":false},"motion":{"enable":true,"async":false,"transition":{"post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},"path":"search.json"};
+  </script>
+
+  <meta name="description" content="2026-07-09 会话记录11:35 — 创建 daily-history 用户级 skill 需求: 保存每日对话历史，当日自动清空（按日期分文件），跨午夜不自动切换 实现: 在 ~&#x2F;.claude&#x2F;skills&#x2F;daily-history&#x2F; 创建 SKILL.md + save.ps1 关键设计: 文件以会话开始日期为 key，而非系统时钟，跨午夜会话继续写入原日期文件 00:00 无 c">
+<meta property="og:type" content="website">
+<meta property="og:title" content="2026-07-09-session-summary">
+<meta property="og:url" content="https://adaydream.cn/vibecoding/2026-07-09-session-summary.html">
+<meta property="og:site_name" content="“松花酿酒，春水煎茶”">
+<meta property="og:description" content="2026-07-09 会话记录11:35 — 创建 daily-history 用户级 skill 需求: 保存每日对话历史，当日自动清空（按日期分文件），跨午夜不自动切换 实现: 在 ~&#x2F;.claude&#x2F;skills&#x2F;daily-history&#x2F; 创建 SKILL.md + save.ps1 关键设计: 文件以会话开始日期为 key，而非系统时钟，跨午夜会话继续写入原日期文件 00:00 无 c">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-07-08T16:00:00.000Z">
+<meta property="article:modified_time" content="2026-07-12T14:11:43.644Z">
+<meta property="article:author" content="奶油苏打和冕型灯">
+<meta property="article:tag" content="技术, 学习, 记录">
+<meta name="twitter:card" content="summary">
+
+<link rel="canonical" href="https://adaydream.cn/vibecoding/2026-07-09-session-summary">
+
+
+<script id="page-configurations">
+  // https://hexo.io/docs/variables.html
+  CONFIG.page = {
+    sidebar: "",
+    isHome : false,
+    isPost : false,
+    lang   : 'zh-CN'
+  };
+</script>
+
+  <title>2026-07-09-session-summary | “松花酿酒，春水煎茶”
+</title>
+  
+
+
+
+
+
+
+  <noscript>
+  <style>
+  .use-motion .brand,
+  .use-motion .menu-item,
+  .sidebar-inner,
+  .use-motion .post-block,
+  .use-motion .pagination,
+  .use-motion .comments,
+  .use-motion .post-header,
+  .use-motion .post-body,
+  .use-motion .collection-header { opacity: initial; }
+
+  .use-motion .site-title,
+  .use-motion .site-subtitle {
+    opacity: initial;
+    top: initial;
+  }
+
+  .use-motion .logo-line-before i { left: initial; }
+  .use-motion .logo-line-after i { right: initial; }
+  </style>
+</noscript>
+
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="container use-motion">
+    <div class="headband"></div>
+
+    <header class="header" itemscope itemtype="http://schema.org/WPHeader">
+      <div class="header-inner"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏">
+      <span class="toggle-line toggle-line-first"></span>
+      <span class="toggle-line toggle-line-middle"></span>
+      <span class="toggle-line toggle-line-last"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <span class="logo-line-before"><i></i></span>
+      <h1 class="site-title">“松花酿酒，春水煎茶”</h1>
+      <span class="logo-line-after"><i></i></span>
+    </a>
+      <p class="site-subtitle" itemprop="description">来一杯春季特调的毛峰芽尖</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+
+<nav class="site-nav">
+  <ul id="menu" class="main-menu menu">
+        <li class="menu-item menu-item-home">
+
+    <a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a>
+
+  </li>
+        <li class="menu-item menu-item-categories">
+
+    <a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类</a>
+
+  </li>
+        <li class="menu-item menu-item-archives">
+
+    <a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a>
+
+  </li>
+        <li class="menu-item menu-item-music">
+
+    <a href="/music/" rel="section"><i class="fa fa-music fa-fw"></i>music</a>
+
+  </li>
+        <li class="menu-item menu-item-vibe-coding">
+
+    <a href="/vibecoding/" rel="section"><i class="fa fa-pen fa-fw"></i>vibe-coding</a>
+
+  </li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+        <div class="search-header">
+  <span class="search-icon">
+    <i class="fa fa-search"></i>
+  </span>
+  <div class="search-input-container">
+    <input autocomplete="off" autocapitalize="off"
+           placeholder="搜索..." spellcheck="false"
+           type="search" class="search-input">
+  </div>
+  <span class="popup-btn-close">
+    <i class="fa fa-times-circle"></i>
+  </span>
+</div>
+<div id="search-result">
+  <div id="no-result">
+    <i class="fa fa-spinner fa-pulse fa-5x fa-fw"></i>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+</div>
+    </header>
+
+    
+  <div class="back-to-top">
+    <i class="fa fa-arrow-up"></i>
+    <span>0%</span>
+  </div>
+
+
+    <main class="main">
+      <div class="main-inner">
+        <div class="content-wrap">
+          
+  
+  
+
+          <div class="content page posts-expand">
+            
+
+    
+    
+    
+    <div class="post-block" lang="zh-CN">
+      <header class="post-header">
+
+<h1 class="post-title" itemprop="name headline">2026-07-09-session-summary
+</h1>
+
+<div class="post-meta">
+  
+
+</div>
+
+</header>
+
+      
+      
+      
+      <div class="post-body">
+          <h1 id="2026-07-09-会话记录"><a href="#2026-07-09-会话记录" class="headerlink" title="2026-07-09 会话记录"></a>2026-07-09 会话记录</h1><h2 id="11-35-—-创建-daily-history-用户级-skill"><a href="#11-35-—-创建-daily-history-用户级-skill" class="headerlink" title="11:35 — 创建 daily-history 用户级 skill"></a>11:35 — 创建 daily-history 用户级 skill</h2><ul>
+<li><strong>需求:</strong> 保存每日对话历史，当日自动清空（按日期分文件），跨午夜不自动切换</li>
+<li><strong>实现:</strong> 在 <code>~/.claude/skills/daily-history/</code> 创建 SKILL.md + save.ps1</li>
+<li><strong>关键设计:</strong><ul>
+<li>文件以<strong>会话开始日期</strong>为 key，而非系统时钟，跨午夜会话继续写入原日期文件</li>
+<li>00:00 无 cron 触发 — 午夜无事发生，完全由会话驱动</li>
+<li>同日多次保存以追加模式写入同一文件，<code>---</code> 分隔</li>
+<li>旧日文件保留为可检索归档</li>
+</ul>
+</li>
+<li><strong>文件:</strong><ul>
+<li><code>~/.claude/skills/daily-history/SKILL.md</code> — skill 主体</li>
+<li><code>~/.claude/skills/daily-history/save.ps1</code> — Stop hook 辅助脚本</li>
+<li><code>~/.claude/conversations/</code> — 对话存档目录</li>
+</ul>
+</li>
+</ul>
+<hr>
+<h2 id="11-45-—-配置-SessionStart-Stop-hooks-实现自动保存"><a href="#11-45-—-配置-SessionStart-Stop-hooks-实现自动保存" class="headerlink" title="11:45 — 配置 SessionStart + Stop hooks 实现自动保存"></a>11:45 — 配置 SessionStart + Stop hooks 实现自动保存</h2><ul>
+<li><strong>需求:</strong> 会话自动保存，无需手动触发</li>
+<li><strong>实现:</strong><ul>
+<li><code>settings.json</code> 添加 <code>SessionStart</code> hook → 运行 <code>session-start.ps1</code>（初始化目录 + 记录开始时间）</li>
+<li><code>settings.json</code> 添加 <code>Stop</code> hook → 运行 <code>save.ps1</code>（记录结束时间）</li>
+<li><strong>关键限制:</strong> Stop hook 触发时 Claude 已退出，无法生成摘要。摘要由 skill 指示 Claude 在会话结束前主动写入</li>
+</ul>
+</li>
+<li><strong>两层架构:</strong><ul>
+<li>Layer 1 — Claude 主动：会话结束前写摘要到当日文件</li>
+<li>Layer 2 — Hooks 基础设施：确保目录存在 + 记录 session 起止时间到 <code>.session-YYYY-MM-DD.txt</code></li>
+</ul>
+</li>
+<li><strong>文件:</strong><ul>
+<li><code>~/.claude/settings.json</code> — hooks 配置</li>
+<li><code>~/.claude/skills/daily-history/session-start.ps1</code> — SessionStart 脚本</li>
+<li><code>~/.claude/skills/daily-history/save.ps1</code> — Stop 脚本（更新）</li>
+<li><code>~/.claude/skills/daily-history/SKILL.md</code> — 更新 Auto-Save 章节</li>
+</ul>
+</li>
+</ul>
+<hr>
+
+      </div>
+      
+      
+      
+    </div>
+    
+
+    
+    
+    
+
+
+          </div>
+          
+
+<script>
+  window.addEventListener('tabs:register', () => {
+    let { activeClass } = CONFIG.comments;
+    if (CONFIG.comments.storage) {
+      activeClass = localStorage.getItem('comments_active') || activeClass;
+    }
+    if (activeClass) {
+      let activeTab = document.querySelector(`a[href="#comment-${activeClass}"]`);
+      if (activeTab) {
+        activeTab.click();
+      }
+    }
+  });
+  if (CONFIG.comments.storage) {
+    window.addEventListener('tabs:click', event => {
+      if (!event.target.matches('.tabs-comment .tab-content .tab-pane')) return;
+      let commentClass = event.target.classList[1];
+      localStorage.setItem('comments_active', commentClass);
+    });
+  }
+</script>
+
+        </div>
+          
+  
+  <div class="toggle sidebar-toggle">
+    <span class="toggle-line toggle-line-first"></span>
+    <span class="toggle-line toggle-line-middle"></span>
+    <span class="toggle-line toggle-line-last"></span>
+  </div>
+
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+
+      <ul class="sidebar-nav motion-element">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <!--noindex-->
+      <div class="post-toc-wrap sidebar-panel">
+          <div class="post-toc motion-element"><ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#2026-07-09-%E4%BC%9A%E8%AF%9D%E8%AE%B0%E5%BD%95"><span class="nav-number">1.</span> <span class="nav-text">2026-07-09 会话记录</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#11-35-%E2%80%94-%E5%88%9B%E5%BB%BA-daily-history-%E7%94%A8%E6%88%B7%E7%BA%A7-skill"><span class="nav-number">1.1.</span> <span class="nav-text">11:35 — 创建 daily-history 用户级 skill</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#11-45-%E2%80%94-%E9%85%8D%E7%BD%AE-SessionStart-Stop-hooks-%E5%AE%9E%E7%8E%B0%E8%87%AA%E5%8A%A8%E4%BF%9D%E5%AD%98"><span class="nav-number">1.2.</span> <span class="nav-text">11:45 — 配置 SessionStart + Stop hooks 实现自动保存</span></a></li></ol></li></ol></div>
+      </div>
+      <!--/noindex-->
+
+      <div class="site-overview-wrap sidebar-panel">
+        <div class="site-author motion-element" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="奶油苏打和冕型灯"
+      src="/images/avatar.jpg">
+  <p class="site-author-name" itemprop="name">奶油苏打和冕型灯</p>
+  <div class="site-description" itemprop="description">在下不才，于图门下求道，辟此秘境，记录技术学习点滴。</div>
+</div>
+<div class="site-state-wrap motion-element">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+          <a href="/archives/">
+        
+          <span class="site-state-item-count">6</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-tags">
+        <span class="site-state-item-count">3</span>
+        <span class="site-state-item-name">标签</span>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author motion-element">
+      <span class="links-of-author-item">
+        <a href="https://github.com/Blooming-cherry" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;Blooming-cherry" rel="noopener" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="mailto:yifan230@gmail.com" title="E-Mail → mailto:yifan230@gmail.com" rel="noopener" target="_blank"><i class="fa fa-envelope fa-fw"></i>E-Mail</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="https://music.163.com/#/user/home?id=6326055984" title="网易云音乐 → https:&#x2F;&#x2F;music.163.com&#x2F;#&#x2F;user&#x2F;home?id&#x3D;6326055984" rel="noopener" target="_blank"><i class="fa fa-music fa-fw"></i>网易云音乐</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="https://space.bilibili.com/3461564099201962" title="Bilibili → https:&#x2F;&#x2F;space.bilibili.com&#x2F;3461564099201962" rel="noopener" target="_blank"><i class="fa fa-play-circle fa-fw"></i>Bilibili</a>
+      </span>
+  </div>
+
+
+  <div class="links-of-blogroll motion-element">
+    <div class="links-of-blogroll-title"><i class="fa fa-link fa-fw"></i>
+      友情链接
+    </div>
+    <ul class="links-of-blogroll-list">
+        <li class="links-of-blogroll-item">
+          <a href="https://echoesfromshell.netlify.app/" title="https:&#x2F;&#x2F;echoesfromshell.netlify.app" rel="noopener" target="_blank">EchoesFromShell</a>
+        </li>
+        <li class="links-of-blogroll-item">
+          <a href="https://seewater.cc/" title="https:&#x2F;&#x2F;seewater.cc" rel="noopener" target="_blank">SeeWater</a>
+        </li>
+    </ul>
+  </div>
+
+      </div>
+
+    </div>
+  </aside>
+  <div id="sidebar-dimmer"></div>
+
+
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        
+
+        
+
+<div class="copyright">
+  
+  &copy; 
+  <span itemprop="copyrightYear">2026</span>
+  <span class="with-love">
+    <i class="fa fa-heart"></i>
+  </span>
+  <span class="author" itemprop="copyrightHolder">奶油苏打和冕型灯</span>
+    <span class="post-meta-divider">|</span>
+    <span class="post-meta-item-icon">
+      <i class="fa fa-chart-area"></i>
+    </span>
+    <span title="站点总字数">7k</span>
+    <span class="post-meta-divider">|</span>
+    <span class="post-meta-item-icon">
+      <i class="fa fa-coffee"></i>
+    </span>
+    <span title="站点阅读时长">6 分钟</span>
+</div>
+  <div class="powered-by">由 <a href="https://hexo.io/" class="theme-link" rel="noopener" target="_blank">Hexo</a> & <a href="https://muse.theme-next.org/" class="theme-link" rel="noopener" target="_blank">NexT.Muse</a> 强力驱动
+  </div>
+
+        
+
+
+
+
+
+
+
+
+      </div>
+    </footer>
+  </div>
+
+  
+  <script src="/lib/anime.min.js"></script>
+  <script src="//cdn.jsdelivr.net/gh/theme-next/theme-next-pjax@0/pjax.min.js"></script>
+  <script src="//cdn.jsdelivr.net/npm/medium-zoom@1/dist/medium-zoom.min.js"></script>
+  <script src="//cdn.jsdelivr.net/npm/lozad@1/dist/lozad.min.js"></script>
+  <script src="//cdn.jsdelivr.net/npm/pangu@4/dist/browser/pangu.min.js"></script>
+  <script src="/lib/velocity/velocity.min.js"></script>
+  <script src="/lib/velocity/velocity.ui.min.js"></script>
+
+<script src="/js/utils.js"></script>
+
+<script src="/js/motion.js"></script>
+
+
+<script src="/js/schemes/muse.js"></script>
+
+
+<script src="/js/next-boot.js"></script>
+
+  <script>
+var pjax = new Pjax({
+  selectors: [
+    'head title',
+    '#page-configurations',
+    '.content-wrap',
+    '.post-toc-wrap',
+    '.languages',
+    '#pjax'
+  ],
+  switches: {
+    '.post-toc-wrap': Pjax.switches.innerHTML
+  },
+  analytics: false,
+  cacheBust: false,
+  scrollTo : !CONFIG.bookmark.enable
+});
+
+window.addEventListener('pjax:success', () => {
+  document.querySelectorAll('script[data-pjax], script#page-configurations, #pjax script').forEach(element => {
+    var code = element.text || element.textContent || element.innerHTML || '';
+    var parent = element.parentNode;
+    parent.removeChild(element);
+    var script = document.createElement('script');
+    if (element.id) {
+      script.id = element.id;
+    }
+    if (element.className) {
+      script.className = element.className;
+    }
+    if (element.type) {
+      script.type = element.type;
+    }
+    if (element.src) {
+      script.src = element.src;
+      // Force synchronous loading of peripheral JS.
+      script.async = false;
+    }
+    if (element.dataset.pjax !== undefined) {
+      script.dataset.pjax = '';
+    }
+    if (code !== '') {
+      script.appendChild(document.createTextNode(code));
+    }
+    parent.appendChild(script);
+  });
+  NexT.boot.refresh();
+  // Define Motion Sequence & Bootstrap Motion.
+  if (CONFIG.motion.enable) {
+    NexT.motion.integrator
+      .init()
+      .add(NexT.motion.middleWares.subMenu)
+      .add(NexT.motion.middleWares.postList)
+      .bootstrap();
+  }
+  NexT.utils.updateSidebarPosition();
+});
+</script>
+
+
+
+
+  
+
+
+
+
+  
+<script src="/js/local-search.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+    <div id="pjax">
+  
+
+  
+
+<!-- Arknights credit -->
+<script>
+(function(){
+  function injectCredit() {
+    var footer = document.querySelector('.footer');
+    if (!footer) return;
+    // Remove any stale duplicates first
+    var stale = footer.querySelectorAll('.arknights-credit');
+    stale.forEach(function(el) { el.remove(); });
+    var credit = document.createElement('div');
+    credit.className = 'arknights-credit';
+    credit.style.cssText = 'margin-top:6px;font-size:12px;color:#999;text-align:center;';
+    credit.innerHTML = 'Inspired by <a href="https://ak.hypergryph.com/" target="_blank" style="color:#999;">Arknights / 明日方舟</a> &copy; Hypergryph / Studio Montagne';
+    footer.appendChild(credit);
+  }
+  injectCredit();
+  // Re-inject after PJAX page swaps (footer may have been replaced)
+  document.addEventListener('pjax:success', injectCredit);
+})();
+</script>
+
+<!-- Monster Siren URL Loader -->
+<script src="/js/siren-url-loader.js"></script>
+
+<!-- Global Mini Vinyl Player -->
+<div id="mpOverlay" style="display:none"></div>
+<div id="mpPlaylist" style="display:none"></div>
+<div id="miniPlayer">
+  <button class="mp-ctrl" id="mpPrev" title="上一首"><svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg></button>
+  <div id="mpDisc" title="展开播放列表"><div id="mpCover"></div></div>
+  <span id="mpTitle">—</span>
+  <button id="mpBtn" title="播放/暂停">
+    <span class="mp-icon-play">▶</span>
+    <span class="mp-icon-pause" style="display:none">⏸</span>
+  </button>
+  <button class="mp-ctrl" id="mpNext" title="下一首"><svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg></button>
+</div>
+
+<script>
+(function(){
+  var PL = [
+    {cid:"125042",name:"Sanctuary Inside",artist:"塞壬唱片-MSR",url:"https://res01.hycdn.cn/8aad7b966f7a8069f07c094251c5a2eb/6A12C018/siren/audio/20250430/61d007fbdd059d6c77d24359aa85c1f4.wav",cover:"https://web.hycdn.cn/siren/pic/20250430/384e007ed1908ce919a3bf704a5b36ff.png",album:"Sanctuary Inside"},
+    {cid:"306814",name:"Best Moments of...",artist:"塞壬唱片-MSR",url:"https://res01.hycdn.cn/d0f258fb5ec485c658e88aaebf68b821/6A12C018/siren/audio/20231019/d730dee09f6a74272784b2d5de200123.wav",cover:"https://web.hycdn.cn/siren/pic/20231019/ae52bd635f6a7e89be3c3d481788ce82.png",album:"Best Moments of..."},
+    {cid:"953953",name:"Little Wish",artist:"塞壬唱片-MSR",url:"https://res01.hycdn.cn/e0b903a9b2601ce6cf544c7580d6f1bf/6A12C019/siren/audio/20250801/10c5003150590f14844e554df545e8b4.wav",cover:"https://web.hycdn.cn/siren/pic/20250801/7d4b586dddf00b4e2a43c809f3fe4b45.jpg",album:"Little Wish"},
+    {cid:"306846",name:"Your Star",artist:"塞壬唱片-MSR",url:"https://res01.hycdn.cn/d3d870c65bbc0197bee6e97c306eaebb/6A12C019/siren/audio/20220608/8f704dc83ffaebe4a9786627564f1b22.mp3",cover:"https://web.hycdn.cn/siren/pic/20220608/7ceda0fb37acc8cdfc7f25e8352dbbc8.jpg",album:"Your Star"},
+    {cid:"697699",name:"Grow on My Time",artist:"塞壬唱片-MSR",url:"https://res01.hycdn.cn/db459452c39abc245786c4c16d7f491c/6A12C019/siren/audio/20250606/f9746a00e5f44840bacfb51cbe228f3e.wav",cover:"https://web.hycdn.cn/siren/pic/20250606/02da85b2cc73f426ef6cfec4910d31d9.jpg",album:"Grow on My Time"},
+    {cid:"953984",name:"Before Summer",artist:"塞壬唱片-MSR",url:"https://res01.hycdn.cn/bf58f2860d163be53ff969ecb64247d3/6A12C019/siren/audio/20230601/7725b49fdb287aa281103add3fd99c4e.wav",cover:"https://web.hycdn.cn/siren/pic/20230601/d052f9558a4ef28409556ba761cdd861.jpg",album:"Before Summer"},
+    {cid:"232224",name:"Innocence",artist:"塞壬唱片-MSR",url:"https://res01.hycdn.cn/59cb1b3aa2d6442ea9a31a55ba7c7b7d/6A12C019/siren/audio/20260430/ad9bf0b9ea6ca69a4d97cf479101b65f.wav",cover:"https://web.hycdn.cn/siren/pic/20260430/87e3010a27c3f0f85422fa6f1f33483e.jpg",album:"Innocence"},
+    {cid:"306815",name:"Effervescence",artist:"塞壬唱片-MSR",url:"https://res01.hycdn.cn/57deef730043c92d12fd94e18844f899/6A12C0C9/siren/audio/20230809/68b2cd453671e11d132fd2d3cd911879.wav",cover:"https://web.hycdn.cn/siren/pic/20230809/ecc4c113772a8e8a8cdde6aa303a3ad6.jpg",album:"火山旅梦OST"}
+  ];
+
+  // Resolve fresh URL from proxy cache, fallback to hardcoded
+  function resolveUrl(track) {
+    if (window.__sirenUrls && window.__sirenUrls[track.cid]) {
+      return window.__sirenUrls[track.cid];
+    }
+    return track.url;
+  }
+
+  // PJAX guard: body-end.swig re-executes inside #pjax on every navigation.
+  // Rebind new DOM to the existing Audio instead of creating a duplicate.
+  if (window.__vinyl) {
+    var V = window.__vinyl;
+    var mp2 = document.getElementById('miniPlayer');
+    var mpDisc2 = document.getElementById('mpDisc');
+    var mpCover2 = document.getElementById('mpCover');
+    var mpTitle2 = document.getElementById('mpTitle');
+    var mpBtn2 = document.getElementById('mpBtn');
+    var mpPrev2 = document.getElementById('mpPrev');
+    var mpNext2 = document.getElementById('mpNext');
+    var iconPlay2 = mpBtn2.querySelector('.mp-icon-play');
+    var iconPause2 = mpBtn2.querySelector('.mp-icon-pause');
+    var plPanel2 = document.getElementById('mpPlaylist');
+    var overlay2 = document.getElementById('mpOverlay');
+    var plOpen2 = false;
+
+    mpCover2.style.backgroundImage = 'url(' + V.playlist[V.getIdx()].cover + ')';
+    mpTitle2.textContent = V.playlist[V.getIdx()].name;
+    var playing = !V.audio.paused;
+    mpDisc2.classList.toggle('spinning', playing);
+    iconPlay2.style.display = playing ? 'none' : 'block';
+    iconPause2.style.display = playing ? 'block' : 'none';
+
+    function updateHighlight2() {
+      var rows = plPanel2.querySelectorAll('.mpp-row');
+      rows.forEach(function(r, i) { r.classList.toggle('active', i === V.getIdx()); });
+    }
+    plPanel2.innerHTML = '';
+    V.playlist.forEach(function(t, i) {
+      var row = document.createElement('div');
+      row.className = 'mpp-row';
+      row.innerHTML = '<span class="mpp-num">' + (i < 9 ? '0' + (i + 1) : i + 1) + '</span><span class="mpp-name">' + t.name + '</span><span class="mpp-artist">' + t.artist + '</span>';
+      row.addEventListener('click', function() {
+        V.load(i);
+        if (V.audio.paused) V.toggle();
+        plPanel2.style.display = 'none';
+        overlay2.style.display = 'none';
+        mpDisc2.classList.remove('expanded');
+        plOpen2 = false;
+      });
+      plPanel2.appendChild(row);
+    });
+    updateHighlight2();
+
+    function openPanel2() { plOpen2 = true; plPanel2.style.display = 'block'; overlay2.style.display = 'block'; mpDisc2.classList.add('expanded'); }
+    function closePanel2() { plOpen2 = false; plPanel2.style.display = 'none'; overlay2.style.display = 'none'; mpDisc2.classList.remove('expanded'); }
+    mpDisc2.addEventListener('click', function() { if (plOpen2) closePanel2(); else openPanel2(); });
+    overlay2.addEventListener('click', closePanel2);
+    mpBtn2.addEventListener('click', function() { V.toggle(); });
+    mpPrev2.addEventListener('click', function() { V.prev(); });
+    mpNext2.addEventListener('click', function() { V.next(); });
+    var onMusic = window.location.pathname.indexOf('/music') !== -1;
+    mp2.style.display = onMusic ? 'none' : '';
+    if (!V.audio.__syncBound) {
+      V.audio.__syncBound = true;
+      function syncUI() {
+        var d = document.getElementById('mpDisc');
+        var ip = document.querySelector('#mpBtn .mp-icon-play');
+        var ipa = document.querySelector('#mpBtn .mp-icon-pause');
+        var p = !V.audio.paused;
+        if (d) d.classList.toggle('spinning', p);
+        if (ip) ip.style.display = p ? 'none' : 'block';
+        if (ipa) ipa.style.display = p ? 'block' : 'none';
+      }
+      V.audio.addEventListener('play', syncUI);
+      V.audio.addEventListener('pause', syncUI);
+      var origLoad = V.load;
+      V.load = function(i) {
+        origLoad(i);
+        var cov = document.getElementById('mpCover');
+        var tit = document.getElementById('mpTitle');
+        if (cov) cov.style.backgroundImage = 'url(' + V.playlist[i].cover + ')';
+        if (tit) tit.textContent = V.playlist[i].name;
+        var rows = document.querySelectorAll('.mpp-row');
+        rows.forEach(function(r, j) { r.classList.toggle('active', j === i); });
+      };
+      var origCheck = V.checkMusicPage;
+      V.checkMusicPage = function() {
+        origCheck();
+        var m = document.getElementById('miniPlayer');
+        if (m) { var onM = window.location.pathname.indexOf('/music') !== -1; m.style.display = onM ? 'none' : ''; }
+      };
+    }
+    return;
+  }
+
+  var audio = new Audio();
+  var idx = 0;
+  var playing = false;
+  var mp = document.getElementById('miniPlayer');
+  var mpDisc = document.getElementById('mpDisc');
+  var mpCover = document.getElementById('mpCover');
+  var mpTitle = document.getElementById('mpTitle');
+  var mpBtn = document.getElementById('mpBtn');
+  var mpPrev = document.getElementById('mpPrev');
+  var mpNext = document.getElementById('mpNext');
+  var iconPlay = mpBtn.querySelector('.mp-icon-play');
+  var iconPause = mpBtn.querySelector('.mp-icon-pause');
+  var plPanel = document.getElementById('mpPlaylist');
+  var overlay = document.getElementById('mpOverlay');
+  var plOpen = false;
+
+  // Restore from localStorage
+  try {
+    var s = JSON.parse(localStorage.getItem('vs'));
+    if (s && s.i < PL.length) { idx = s.i; audio.currentTime = s.t || 0; }
+  } catch(e) {}
+
+  function save() {
+    try { localStorage.setItem('vs', JSON.stringify({i:idx, t:audio.currentTime, p:playing})); } catch(e) {}
+  }
+
+  function load(i) {
+    var changed = (idx !== i);
+    idx = i;
+    var t = PL[i];
+    if (changed || !audio.src) { audio.src = resolveUrl(t); audio.setAttribute('data-idx', i); }
+    mpCover.style.backgroundImage = 'url(' + t.cover + ')';
+    mpTitle.textContent = t.name;
+    updatePlaylistHighlight();
+    save();
+    if (playing) audio.play();
+  }
+
+  function setPlaying(p) {
+    playing = p;
+    mpDisc.classList.toggle('spinning', p);
+    iconPlay.style.display = p ? 'none' : 'block';
+    iconPause.style.display = p ? 'block' : 'none';
+    updateB2t();
+    save();
+  }
+
+  function toggle() {
+    if (playing) { audio.pause(); setPlaying(false); }
+    else { audio.play().then(function(){ setPlaying(true); }).catch(function(){}); }
+  }
+
+  function next() { load((idx + 1) % PL.length); }
+  function prev() { load((idx - 1 + PL.length) % PL.length); }
+
+  function updateB2t() {
+    var b2t = document.querySelector('.back-to-top');
+    if (b2t) {
+      b2t.classList.toggle('vinyl-on', playing);
+      if (!b2t.querySelector('.b2t-disc')) {
+        var disc = document.createElement('div');
+        disc.className = 'b2t-disc';
+        b2t.appendChild(disc);
+      }
+    }
+  }
+
+  function checkMusicPage() {
+    var onMusic = window.location.pathname.indexOf('/music') !== -1;
+    mp.style.display = onMusic ? 'none' : '';
+  }
+
+  // --- Playlist panel ---
+  function buildPlaylist() {
+    plPanel.innerHTML = '';
+    PL.forEach(function(t, i) {
+      var row = document.createElement('div');
+      row.className = 'mpp-row';
+      row.innerHTML = '<span class="mpp-num">' + (i < 9 ? '0' + (i + 1) : i + 1) + '</span><span class="mpp-name">' + t.name + '</span><span class="mpp-artist">' + t.artist + '</span>';
+      row.addEventListener('click', function() {
+        load(i);
+        if (!playing) toggle();
+        closePlaylist();
+      });
+      plPanel.appendChild(row);
+    });
+    updatePlaylistHighlight();
+  }
+
+  function updatePlaylistHighlight() {
+    var rows = plPanel.querySelectorAll('.mpp-row');
+    rows.forEach(function(r, i) { r.classList.toggle('active', i === idx); });
+  }
+
+  function openPlaylist() {
+    plOpen = true;
+    plPanel.style.display = 'block';
+    overlay.style.display = 'block';
+    mpDisc.classList.add('expanded');
+  }
+
+  function closePlaylist() {
+    plOpen = false;
+    plPanel.style.display = 'none';
+    overlay.style.display = 'none';
+    mpDisc.classList.remove('expanded');
+  }
+
+  mpDisc.addEventListener('click', function() {
+    if (plOpen) closePlaylist(); else openPlaylist();
+  });
+  overlay.addEventListener('click', closePlaylist);
+  buildPlaylist();
+
+  // --- Audio events ---
+  audio.addEventListener('loadedmetadata', save);
+  audio.addEventListener('ended', function() {
+    playing = true;
+    next();
+  });
+  audio.addEventListener('play', function(){ setPlaying(true); });
+  audio.addEventListener('pause', function(){ setPlaying(false); });
+  audio.addEventListener('timeupdate', function(){
+    if (audio.currentTime && !(Math.floor(audio.currentTime) % 2)) save();
+  });
+  audio.addEventListener('error', function(){ setPlaying(false); });
+
+  mpBtn.addEventListener('click', toggle);
+  mpPrev.addEventListener('click', prev);
+  mpNext.addEventListener('click', next);
+
+  // PJAX: update UI after page transitions
+  document.addEventListener('pjax:success', function() {
+    checkMusicPage();
+    updateB2t();
+  });
+
+  // Init
+  checkMusicPage();
+  updateB2t();
+
+  // Expose for music page
+  window.__vinyl = {
+    audio: audio, playlist: PL,
+    getIdx: function(){ return idx; },
+    load: load, toggle: toggle, next: next, prev: prev,
+    setPlaying: setPlaying, checkMusicPage: checkMusicPage
+  };
+
+  // Initial load + auto-play
+  load(idx);
+  if (s && s.p && window.location.pathname.indexOf('/music') === -1) {
+    audio.play().then(function(){ setPlaying(true); }).catch(function(){});
+  }
+})();
+</script>
+
+    </div>
+</body>
+</html>
