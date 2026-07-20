@@ -1,0 +1,23 @@
+---
+title: Vibe Coding
+date: 2026-07-12
+type: vibecoding
+comments: false
+---
+
+> Claude Code 会话日志 & 项目开发记录
+
+---
+
+### 2026-07-12
+
+- **[C 语言链表学习笔记](2026-07-12-c-linked-list-guide.html)** — 从 HTML 转换，已移除 CSS 样式
+- **[博客部署备忘](2026-07-12-博客部署备忘.html)** — Hexo + GitHub Actions + 阿里云部署流程
+- **[Live2D 项目日志](2026-07-12-live2d-项目日志.html)** — 看板娘开发全记录：架构、失败、根因
+- **[Live2D 代码审核](2026-07-12-live2d-代码审核日志.html)** — body-end.swig 逐段审核 + 解决清单
+- **[adaydream 音乐盒修复](2026-07-12-adaydream-music-fix-log.html)** — 塞壬唱片 CDN 令牌过期 → Vercel 代理方案
+- **[博客部署日志](2026-07-12-blog-deployment-log.html)** — 完整部署记录
+
+### 2026-07-09
+
+- **[会话摘要](2026-07-09-session-summary.html)** — daily-history skill 创建 + hooks 配置
