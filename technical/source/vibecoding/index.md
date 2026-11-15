@@ -9,6 +9,10 @@ comments: false
 
 ---
 
+### 2026-11-15
+
+- **[博客浮动 UI 收折与移动端适配更新日志](2026-11-15-blog-ui-foldable-music-companion-update.html)** — 音乐胶囊弹簧收成 42px 唱片、手机端看板娘与菜单缩放、拖动贴边、布局定位及本地回归边界
+
 ### 2026-10-25
 
 - **[spring-tea-prose 更新：从 116 行到 171 行](spring-tea-prose-2026-10-25-spring-tea-prose-corpus-update.html)** — 基于 8 篇新语料重写判据：新增技术札记档、木心改为早期坐标、私典改为回响库，放开整段古典与显式引述；取消固定括号次数 / 逐段金句 / 必设尾迹，补事实与 AI 协作边界，附全文

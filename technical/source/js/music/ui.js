@@ -6,6 +6,7 @@
   var Covers = window.__vinylCoverLoader;
   if (!Covers) return;
   var placeholder = Covers.placeholder, cleanups = [], wheelRefresh = null;
+  var mobile = window.matchMedia('(max-width:768px), (pointer:coarse)');
   function fmt(time) {
     time = Number.isFinite(time) && time > 0 ? time : 0;
     return String(Math.floor(time / 60)).padStart(2, '0') + ':' + String(Math.floor(time % 60)).padStart(2, '0');
@@ -22,6 +23,7 @@
     var cover = find(mini ? 'mpCover' : 'vinylCover'), disc = find(mini ? 'mpDisc' : 'vinylDisc');
     var title = find(mini ? 'mpTitle' : 'trackTitle'), artist = find('trackArtist');
     var playButton = find(mini ? 'mpBtn' : 'playBtn'), statusEl = find(prefix + 'Status');
+    var playButtons = mini ? [playButton, find('mpPanelPlay')] : [playButton];
     var retry = find(prefix + 'Retry'), coverRetry = find(prefix + 'CoverRetry');
     var progress = find(mini ? 'mpProgress' : 'progressBar'), volume = find(prefix + 'Volume');
     var current = find(mini ? 'mpTimeCur' : 'timeCur'), duration = find(mini ? 'mpTimeDur' : 'timeDur');
@@ -35,7 +37,7 @@
       var name = document.createElement('span'); name.className = mini ? 'mpp-name' : 'pl-title'; name.textContent = track.name;
       row.append(number, name);
       row.addEventListener('click', function () {
-        if (!mini) { V.load(i); V.play(); return; }
+        if (!mini || mobile.matches) { V.load(i); V.play(); return; }
         if (i === wheelNearest()) { V.play(); return; }
         centerWheel(i, true);
       });
@@ -43,9 +45,10 @@
     });
     var wheelReady = false, wheelIndex = -1, lastLoaded = -1, wheelRaf = 0, wheelTimer = 0;
     function rowHeight() { return (rows[0] && rows[0].offsetHeight) || 38; }
-    function wheelNearest() { var h = rowHeight(); return Math.max(0, Math.min(rows.length - 1, Math.round(list.scrollTop / h))); }
+    function wheelNearest() { if (mobile.matches) return V.getState().idx; var h = rowHeight(); return Math.max(0, Math.min(rows.length - 1, Math.round(list.scrollTop / h))); }
     function wheelLayout() {
       if (!list.clientHeight) return;
+      if (mobile.matches) { rows.forEach(function(row){row.style.transform='none';row.style.opacity='1';}); return; }
       var h = rowHeight(), center = list.scrollTop + list.clientHeight / 2;
       rows.forEach(function (row) {
         var rowCenter = row.offsetTop + row.offsetHeight / 2;
@@ -66,12 +69,14 @@
       return nearest;
     }
     function wheelSettle() {
+      if (mobile.matches) return;
       if (!list.clientHeight) return;
       var nearest = wheelMark();
       if (nearest !== lastLoaded) { lastLoaded = nearest; V.load(nearest); }
     }
     function centerWheel(index, smooth) {
       var h = rowHeight(), target = Math.max(0, Math.min(rows.length - 1, index));
+      if (mobile.matches) V.load(target);
       list.scrollTo({ top: target * h, behavior: smooth ? 'smooth' : 'auto' });
     }
     if (mini) {
@@ -92,6 +97,11 @@
       wheelMark(); wheelLayout();
       wheelReady = true;
       wheelRefresh = function () { wheelLayout(); wheelMark(); };
+      listen(mobile, 'change', function () {
+        clearTimeout(wheelTimer);
+        list.scrollTop = V.getState().idx * rowHeight();
+        wheelRefresh();
+      });
       cleanups.push(function () { clearTimeout(wheelTimer); if (wheelRaf) cancelAnimationFrame(wheelRaf); });
     }
     function updateCover(snapshot, force) {
@@ -121,10 +131,15 @@
       disc.classList.toggle('music-playing', snapshot.playing);
       var tonearm = find('vinylTonearm');
       if (!mini && tonearm) tonearm.classList.toggle('playing', snapshot.playing);
-      playButton.setAttribute('aria-label', snapshot.playing || snapshot.status === 'loading' || snapshot.status === 'buffering' ? '暂停' : '播放');
-      playButton.setAttribute('aria-pressed', String(snapshot.playing));
-      playButton.querySelector('[data-play]').hidden = snapshot.playing;
-      playButton.querySelector('[data-pause]').hidden = !snapshot.playing;
+      playButtons.forEach(function (button) {
+        var label = snapshot.playing || snapshot.status === 'loading' || snapshot.status === 'buffering' ? '暂停' : '播放';
+        button.setAttribute('aria-label', label);
+        button.setAttribute('aria-pressed', String(snapshot.playing));
+        button.querySelector('[data-play]').hidden = snapshot.playing;
+        button.querySelector('[data-pause]').hidden = !snapshot.playing;
+        var text = button.querySelector('[data-play-label]');
+        if (text) text.textContent = label;
+      });
       var messages = { idle: '点击播放', paused: '已暂停', loading: '正在加载…', buffering: '正在缓冲…', playing: '正在播放', error: '无法播放，可重试' };
       statusEl.textContent = messages[snapshot.status]; retry.hidden = snapshot.status !== 'error';
       progress.disabled = !snapshot.canSeek;
@@ -147,7 +162,7 @@
     }
     cleanups.push(V.subscribe(sync));
     cleanups.push(function () { disposed = true; ++coverGeneration; });
-    listen(playButton, 'click', V.toggle);
+    playButtons.forEach(function (button) { listen(button, 'click', V.toggle); });
     listen(find(mini ? 'mpPrev' : 'musicPrev'), 'click', V.prev);
     listen(find(mini ? 'mpNext' : 'musicNext'), 'click', V.next);
     listen(retry, 'click', V.retry);
@@ -175,13 +190,19 @@
         if (returnFocus) expand.focus();
       }
       close(false);
+      listen(mobile, 'change', function () { overlay.hidden = panel.hidden || mobile.matches; if (window.__musicDock) window.__musicDock.positionPanel(); });
+      listen(window, 'music:dock-hidden', function () { close(false); });
+      listen(window, 'blog:float-menu-open', function(event) { if (event.detail && event.detail.source !== 'music') close(false); });
+      listen(document, 'pointerdown', function(event) { if (!panel.hidden && !panel.contains(event.target) && !mini.contains(event.target)) close(false); });
       listen(expand, 'click', function () {
-        var open = panel.hidden; panel.hidden = !open; overlay.hidden = !open;
+        var open = panel.hidden; panel.hidden = !open; overlay.hidden = !open || mobile.matches;
         expand.setAttribute('aria-expanded', String(open));
         expand.classList.toggle('is-active', open);
         if (!open && window.__ctlMotion) window.__ctlMotion.cancel(panel);
         if (open) {
-          if (window.__ctlMotion) window.__ctlMotion.bloom(expand, panel, { zIndex: 1040 });
+          window.dispatchEvent(new CustomEvent('blog:float-menu-open', {detail:{source:'music'}}));
+          if (window.__musicDock) window.__musicDock.positionPanel();
+          // Dock spring owns the trigger transform; opening controls must not replace it.
           if (wheelRefresh) wheelRefresh();
         }
       });
