@@ -2,7 +2,7 @@
   'use strict';
   const api = global.BlogCompanion = global.BlogCompanion || {};
   const key = 'blog-companion-v1';
-  const defaults = () => ({ disabled: false, collapsed: false, muted: true, volume: 0.5, size: 270, position: null });
+  const defaults = () => ({ disabled: false, collapsed: false, muted: true, volume: 0.5, size: 270, position: null, mobilePosition: null });
   function normalize(input) {
     const value = defaults();
     if (!input || typeof input !== 'object') return value;
@@ -10,6 +10,7 @@
     if (Number.isFinite(input.volume) && input.volume >= 0 && input.volume <= 1) value.volume = input.volume;
     if (Number.isFinite(input.size) && input.size >= 180 && input.size <= 320) value.size = input.size;
     if (input.position && Number.isFinite(input.position.x) && input.position.x >= 0 && Number.isFinite(input.position.y) && input.position.y >= 0) value.position = { x: input.position.x, y: input.position.y };
+    if (input.mobilePosition && ['x', 'y'].every(axis => Number.isFinite(input.mobilePosition[axis]) && input.mobilePosition[axis] >= 0 && input.mobilePosition[axis] <= 1)) value.mobilePosition = { x: input.mobilePosition.x, y: input.mobilePosition.y };
     return value;
   }
   api.Preferences = class {

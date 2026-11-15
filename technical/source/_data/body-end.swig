@@ -26,21 +26,25 @@
 <script src="/js/siren-url-loader.js"></script>
 
 <!-- Global Mini Vinyl Player -->
-<link rel="stylesheet" href="/js/music/music.css?v=20261018-bloom">
+<link rel="stylesheet" href="/js/music/music.css?v=20261113-final">
 <div id="mpOverlay" hidden></div>
 <section id="mpPlaylist" aria-label="音乐控制与播放列表" hidden>
   <div class="music-panel-heading"><span>塞壬唱片</span><button type="button" id="mpClose" aria-label="收起音乐控制">×</button></div>
+  <button id="mpPanelPlay" type="button" aria-label="播放" aria-pressed="false"><span data-play><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span><span data-pause hidden><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></span><span data-play-label>播放</span></button>
   <p id="mpStatus" class="music-status" role="status" aria-live="polite"></p>
   <button type="button" id="mpRetry" hidden>重试播放</button>
   <button type="button" id="mpCoverRetry" hidden>重试封面</button>
   <div class="music-progress-wrap"><span id="mpTimeCur">00:00</span><input id="mpProgress" type="range" min="0" max="0" step="1" value="0" aria-label="播放进度" disabled><span id="mpTimeDur">00:00</span></div>
   <div class="music-volume">音量 <input id="mpVolume" type="range" min="0" max="100" step="1" value="30" aria-label="音乐音量"></div>
+  <div class="music-dock-actions"><button id="mpRestore" type="button" hidden>展开播放器</button><button id="mpTuck" type="button" hidden>贴边收起</button><button id="mpHide" type="button">隐藏</button></div>
   <div class="mp-wheel"><span class="mp-wheel-focus" aria-hidden="true"></span><div id="mpTracks" tabindex="0" role="listbox" aria-label="曲目滚轮"></div></div>
 </section>
 <div id="miniPlayer" aria-label="迷你音乐播放器">
-  <button id="mpExpand" type="button" aria-label="展开音乐控制" aria-expanded="false" aria-controls="mpPlaylist"><span id="mpDisc"><img id="mpCover" width="30" height="30" src="/js/music/placeholder.svg" alt="默认唱片封面"></span></button>
+  <span id="mpShell" aria-hidden="true"></span>
+  <button id="mpExpand" type="button" aria-label="展开音乐控制" aria-expanded="false" aria-controls="mpPlaylist"><span id="mpDiscFrame"><span id="mpDisc"><img id="mpCover" width="30" height="30" src="/js/music/placeholder.svg" alt="默认唱片封面"></span></span></button>
   <span id="mpTitle">—</span>
   <button id="mpBtn" type="button" aria-label="播放"><span data-play><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span><span data-pause hidden><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></span></button>
+  <button id="mpFold" type="button" aria-label="折叠为唱片" title="折叠为唱片">−</button>
 </div>
 <script>
 window.__vinylPlaylist = [
@@ -59,16 +63,17 @@ window.__vinylPlaylist = [
 <script src="/js/music/player.js"></script>
 <script src="/js/music/covers-inline.js?v=20261017-ui2"></script>
 <script src="/js/music/cover-loader.js?v=20261017-ui2"></script>
-<script src="/js/music/ui.js?v=20261018-bloom"></script>
+<script src="/js/music/ui.js?v=20261113-final"></script>
+<script src="/js/music/dock.js?v=20261113-final"></script>
 <script defer src="/js/controls-motion.js?v=20261018-hop2"></script>
 <!-- 蓝女仆看板娘：Canvas2D 分层、独立生命周期 -->
-<link rel="stylesheet" href="/js/companion/companion.css?v=20261018-bloom">
-<script defer src="/js/companion/preferences.js"></script>
+<link rel="stylesheet" href="/js/companion/companion.css?v=20261113-final">
+<script defer src="/js/companion/preferences.js?v=20261113-final"></script>
 <script defer src="/js/companion/voice.js"></script>
 <script defer src="/js/companion/head-projection.js?v=20261017-ui2"></script>
 <script defer src="/js/companion/rig-renderer.js?v=20261020-neck5"></script>
 <script defer src="/js/companion/renderer.js?v=20261017-ui2"></script>
-<script defer src="/js/companion/controller.js?v=20261017-ui2"></script>
+<script defer src="/js/companion/controller.js?v=20261113-final"></script>
 <script defer src="/js/companion/bootstrap.js"></script>
 <!-- 鼠标拖尾粒子 -->
 <canvas id="mouseTrail" aria-hidden="true" style="position:fixed;top:0;left:0;pointer-events:none;z-index:998"></canvas>

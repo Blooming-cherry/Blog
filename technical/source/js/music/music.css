@@ -107,6 +107,7 @@
   max-width: calc(100vw - 32px);
   max-height: min(72vh, 500px);
   overflow-y: auto;
+  overflow-x: hidden;
   display: grid;
   gap: 10px;
   padding: 12px;
@@ -118,6 +119,9 @@
   font: 12.5px/1.5 system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
   z-index: 1041;
 }
+#mpPlaylist > * { min-width:0; }
+#mpPanelPlay { display:inline-flex;align-items:center;justify-content:center;gap:5px; }
+#mpPanelPlay svg { display:block;fill:currentColor; }
 .music-panel-heading {
   display: flex;
   align-items: center;
@@ -160,7 +164,7 @@
   color: var(--ctl-muted);
   font-variant-numeric: tabular-nums;
 }
-.music-progress-wrap input { flex: 1; min-width: 0; }
+.music-progress-wrap input { flex: 1; min-width: 0; width:0; }
 .music-volume {
   display: flex;
   align-items: center;
@@ -168,7 +172,7 @@
   color: var(--ctl-muted);
   font-size: 11.5px;
 }
-.music-volume input { flex: 1; min-width: 0; }
+.music-volume input { flex: 1; min-width: 0; width:0; }
 #mpPlaylist button:not(.mpp-row):not(#mpClose),
 .music-retries button {
   min-height: 32px;
@@ -407,7 +411,7 @@
 .darkmode--activated #vinylCover { opacity: .92; }
 
 /* ── Responsive ── */
-@media (max-width: 768px) {
+@media (max-width:768px), (pointer:coarse) {
   #miniPlayer { right: 8px; bottom: calc(56px + env(safe-area-inset-bottom)); max-width: calc(100vw - 16px); }
   #mpTitle { max-width: 76px; font-size: 12px; }
   #mpPlaylist { right: 8px; bottom: calc(116px + env(safe-area-inset-bottom)); max-width: calc(100vw - 16px); }
@@ -429,3 +433,53 @@
 #miniPlayer { z-index: 1040; }
 #mpPlaylist { z-index: 1041; }
 #blog-companion { z-index: 1008; }
+
+
+/* The fixed 44px anchor owns position; the clipped shell owns capsule geometry. */
+#miniPlayer.dock-ready {
+  --ctl-ink:#161514; --ctl-surface:#fff;
+  --mp-safe-left: env(safe-area-inset-left, 0px);
+  --mp-safe-right: env(safe-area-inset-right, 0px);
+  --mp-safe-top: env(safe-area-inset-top, 0px);
+  --mp-safe-bottom: env(safe-area-inset-bottom, 0px);
+  box-sizing:border-box;right:auto;bottom:auto;width:44px;height:44px;
+  max-width:none;display:block;padding:0;gap:0;border:0;background:transparent;box-shadow:none;
+  pointer-events:none;transition:none;
+}
+#mpShell { position:absolute;box-sizing:border-box;left:-98px;top:-4px;width:240px;height:52px;border:1px solid var(--ctl-line);border-radius:26px;background:#fff;pointer-events:auto;touch-action:none;user-select:none; }
+#miniPlayer.dock-ready #mpExpand { position:absolute;left:0;top:0;width:44px;height:44px;padding:0;background:transparent;pointer-events:auto;touch-action:none;user-select:none;cursor:grab; }
+#miniPlayer.dock-ready #mpDiscFrame { display:block;width:28px;height:28px;transform-origin:center; }
+#miniPlayer.dock-ready #mpDisc { width:28px;height:28px;transition:none; }
+#miniPlayer.dock-ready #mpCover { inset:5px;width:18px;height:18px; }
+#miniPlayer.dock-ready #mpTitle { position:absolute;left:-44px;top:13px;width:100px;max-width:100px;pointer-events:auto;touch-action:none;user-select:none;cursor:grab; }
+#miniPlayer.dock-ready #mpBtn { position:absolute;left:60px;top:6px;width:32px;height:32px;pointer-events:auto; }
+#mpFold { position:absolute;left:98px;top:6px;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--ctl-ink);font:18px/1 system-ui;cursor:pointer;pointer-events:auto; }
+#miniPlayer[data-mode="collapsed"] #mpTitle, #miniPlayer[data-mode="collapsed"] #mpBtn, #miniPlayer[data-mode="collapsed"] #mpFold { pointer-events:none;visibility:hidden; }
+#miniPlayer.is-morphing #mpShell { will-change:clip-path; }
+#miniPlayer.is-morphing #mpExpand, #miniPlayer.is-morphing #mpDiscFrame { will-change:transform; }
+#miniPlayer.is-dragging #mpExpand { cursor:grabbing; }
+#mpFold:focus-visible { outline:2px solid var(--ctl-accent);outline-offset:2px; }
+.music-dock-actions { display:flex;gap:4px;flex-wrap:wrap; }
+#mpPlaylist .music-dock-actions button { flex:1;white-space:nowrap;padding:0 8px; }
+@media (max-width:768px), (pointer:coarse) {
+  /* No capsule can flash before the dock script mounts, including legacy saved modes. */
+  #miniPlayer:not(.dock-ready) { visibility:hidden; }
+  #mpOverlay { display:none!important;pointer-events:none; }
+  #mpPlaylist { width:50vw;max-width:220px;gap:5px;padding:8px;border-radius:18px; }
+  #mpClose { width:32px;height:32px; }
+  #mpPlaylist input[type="range"] { min-height:32px; }
+  #mpPlaylist button:not(.mpp-row):not(#mpClose) { min-height:32px;font-size:10.5px; }
+  #mpPlaylist .music-progress-wrap { gap:3px; }
+  #mpPlaylist .music-progress-wrap span { min-width:27px;font-size:9px; }
+  #mpPlaylist .music-volume { gap:4px;font-size:10px; }
+  #mpPlaylist .music-status { min-height:14px;font-size:10.5px; }
+  #mpPlaylist .music-panel-heading { font-size:11px; }
+  #mpPlaylist .mp-wheel, #mpPlaylist #mpTracks { height:114px; }
+  #mpPlaylist #mpTracks { padding:0;scroll-snap-type:none;mask-image:none;-webkit-mask-image:none; }
+  #mpPlaylist .mp-wheel-focus { display:none; }
+  #mpPlaylist #mpTracks .mpp-row { font-size:11px;height:38px;min-height:38px;padding:0 5px;justify-content:flex-start; }
+  #mpPlaylist #mpTracks .mpp-row.active { color:var(--ctl-ink);background:var(--ctl-bg); }
+}
+@media(prefers-reduced-motion:reduce) {
+  #mpShell { transition:background-color 120ms ease; }
+}

@@ -10,7 +10,7 @@
       this.mobileQuery = global.matchMedia('(max-width: 768px), (pointer: coarse)');
       this.motionQuery = global.matchMedia('(prefers-reduced-motion: reduce)');
       this.serial = 0; this.state = 'poster'; this.renderer = null; this.request = null; this.disposers = []; this.destroyed = false; this.inNavigation = false;
-      this.mobileExpanded = false;
+      this.mobileExpanded = false; this.mobileTucked = true; this.tuckSide = 'left';
       this.voice = new api.Voice({ onState: (state, error) => {
         if (state === 'muted' && error) { this.preferences.update({ muted: true }); this.message('浏览器未允许播放，请点击开启声音。'); this.syncControls(); }
         else if (state === 'error') this.message('语音未加载，可再次点击重试。');
@@ -32,6 +32,7 @@
     bind() {
       this.listen(this.avatar, 'click', () => {
         if (this.suppressClick) { this.suppressClick = false; return; }
+        if (this.mobileQuery.matches && this.mobileTucked) { this.mobileTucked = false; this.expand(); return; }
         if (this.preferences.value.disabled) this.preferences.update({ disabled: false });
         if (this.isCollapsed()) this.expand();
         else { if (this.renderer) this.renderer.motion('tap', true); const voice = this.manifest?.voices?.tap; if (voice) this.voice.play('tap', voice); }
@@ -48,7 +49,7 @@
       });
       this.listen(this.root.querySelector('[data-companion-volume]'), 'input', event => { const volume = Number(event.target.value); this.preferences.update({ volume }); this.voice.setVolume(volume); });      this.listen(this.root.querySelector('[data-companion-retry]'), 'click', () => { this.setMenu(false, true); this.expand(true); });
       this.listen(this.root.querySelector('[data-companion-collapse]'), 'click', () => { this.collapse(); this.avatar.focus(); });
-      this.listen(this.root.querySelector('[data-companion-position]'), 'click', () => { this.preferences.update({ position: null }); this.apply(); });
+      this.listen(this.root.querySelector('[data-companion-position]'), 'click', () => { this.preferences.update(this.mobileQuery.matches ? { mobilePosition: null } : { position: null }); this.apply(); });
       this.listen(this.root.querySelector('[data-companion-disable]'), 'click', () => { this.disable(); this.avatar.focus(); });
       this.listen(this.root.querySelector('[data-companion-credits]'), 'click', () => {
         this.message('蓝女仆：Canvas2D 分层实现；作者与授权见资源说明。', true);
@@ -71,44 +72,87 @@
         this.voice.syncMusic();
         if (event.detail?.playing && this.lastTrack !== event.detail.trackId) { this.lastTrack = event.detail.trackId; this.renderer?.motion('listening'); this.renderer?.expression('listening'); }
       });
+      this.listen(global, 'blog:float-menu-open', event => { if (event.detail?.source !== 'companion') this.setMenu(false); });
+      if (global.visualViewport) this.listen(global.visualViewport, 'resize', () => { this.apply(); this.renderer?.fit(); });
       this.listen(global, 'resize', () => { this.apply(); this.renderer?.fit(); });
       this.listen(this.mobileQuery, 'change', () => { this.apply(); this.syncRendering(); this.schedule(); });
       this.listen(this.motionQuery, 'change', () => this.syncRendering());
       this.listen(global, 'pagehide', event => { if (event.persisted) { this.voice.stop(); this.renderer?.pause(); } else this.destroy(); });
       this.listen(global, 'pageshow', () => this.syncRendering());
       this.listen(this.avatar, 'pointerdown', event => {
-        if (this.mobileQuery.matches || event.button !== 0) return;
+        if (event.button !== 0) return;
+        this.suppressClick = false; clearTimeout(this.dragTimer);
         const rect = this.root.getBoundingClientRect(); this.drag = { id: event.pointerId, x: event.clientX, y: event.clientY, left: rect.left, top: rect.top, active: false };
         this.avatar.setPointerCapture(event.pointerId);
       });
       this.listen(this.avatar, 'pointermove', event => {
         const drag = this.drag;
+        if (drag && event.pointerId !== drag.id) return;
         if (!drag) { if (this.renderer && !this.mobileQuery.matches) { const r = this.stage.getBoundingClientRect(); this.renderer.focus(Math.max(0, Math.min(r.width, event.clientX - r.left)), Math.max(0, Math.min(r.height, event.clientY - r.top))); } return; }
         const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
         if (Math.hypot(dx, dy) > 6) drag.active = true;
-        if (drag.active) { event.preventDefault(); this.place(drag.left + dx, drag.top + dy); }
+        if (drag.active) { event.preventDefault(); if (this.mobileTucked) { this.mobileTucked = false; this.apply(); this.syncRendering(); } this.place(drag.left + dx, drag.top + dy); if (!this.menu.hidden) this.layoutMenu(); }
       });
       const end = event => {
         if (!this.drag || event.pointerId !== this.drag.id) return;
-        if (this.drag.active) { const rect = this.root.getBoundingClientRect(); const x = rect.left + rect.width / 2 < global.innerWidth / 2 ? 12 : global.innerWidth - rect.width - 12; const pos = this.place(x, rect.top); this.preferences.update({ position: pos }); this.suppressClick = true; clearTimeout(this.dragTimer); this.dragTimer = setTimeout(() => { this.suppressClick = false; }, 350); }
-        this.drag = null;
+        const drag = this.drag; this.drag = null;
+        if (event.type === 'pointercancel' || event.type === 'lostpointercapture') { this.suppressClick = false; return; }
+        if (!drag.active && event.pointerType === 'touch' && this.mobileQuery.matches && this.mobileTucked) {
+          this.expand(); this.suppressClick = true; clearTimeout(this.dragTimer); this.dragTimer = setTimeout(() => { this.suppressClick = false; }, 350); return;
+        }
+        if (drag.active) {
+          const rect = this.root.getBoundingClientRect();
+          if (this.mobileQuery.matches) {
+            this.rememberMobile(); const v = this.viewport();
+            if (rect.left <= v.left + 16 || rect.right >= v.right - 16) this.tuck(rect.left + rect.width / 2 < (v.left + v.right) / 2 ? 'left' : 'right');
+          } else this.preferences.update({ position: this.place(rect.left, rect.top) });
+          this.suppressClick = true; clearTimeout(this.dragTimer); this.dragTimer = setTimeout(() => { this.suppressClick = false; }, 350);
+        }
       };
       this.listen(this.avatar, 'pointerup', end); this.listen(this.avatar, 'pointercancel', end); this.listen(this.avatar, 'lostpointercapture', end);
     }
     mount() { if (!this.destroyed && !this.root.isConnected) document.body.appendChild(this.root); }
-    isCollapsed() { return this.preferences.value.disabled || this.preferences.value.collapsed || (this.mobileQuery.matches && !this.mobileExpanded); }
+    isCollapsed() { return this.preferences.value.disabled || this.preferences.value.collapsed || (this.mobileQuery.matches && (!this.mobileExpanded || this.mobileTucked)); }
+    viewport() {
+      const view = global.visualViewport, css = getComputedStyle(this.root);
+      const inset = side => parseFloat(css.getPropertyValue('--companion-safe-' + side)) || 0;
+      const left = (view?.offsetLeft || 0) + inset('left'), top = (view?.offsetTop || 0) + inset('top');
+      return { left, top, right: (view?.offsetLeft || 0) + (view?.width || global.innerWidth) - inset('right'), bottom: (view?.offsetTop || 0) + (view?.height || global.innerHeight) - inset('bottom') };
+    }
     place(x, y) {
-      const rect = this.root.getBoundingClientRect();
-      const position = { x: Math.max(8, Math.min(x, global.innerWidth - rect.width - 8)), y: Math.max(8, Math.min(y, global.innerHeight - rect.height - 8)) };
+      const rect = this.root.getBoundingClientRect(), v = this.viewport();
+      const position = { x: Math.max(v.left + 8, Math.min(x, v.right - rect.width - 8)), y: Math.max(v.top + 8, Math.min(y, v.bottom - rect.height - 8)) };
       this.root.style.left = position.x + 'px'; this.root.style.top = position.y + 'px'; this.root.style.bottom = 'auto'; return position;
     }
+    rememberMobile() {
+      const r = this.root.getBoundingClientRect(), v = this.viewport();
+      this.preferences.update({ mobilePosition: { x: Math.max(0, Math.min(1, (r.left - v.left - 8) / Math.max(1, v.right - v.left - r.width - 16))), y: Math.max(0, Math.min(1, (r.top - v.top - 8) / Math.max(1, v.bottom - v.top - r.height - 16))) } });
+    }
+    tuck(side = 'left') { this.tuckSide = side; this.mobileTucked = true; this.setMenu(false); this.voice.stop(); this.apply(); this.syncRendering(); }
     apply() {
-      const collapsed = this.isCollapsed(); this.root.classList.toggle('is-collapsed', collapsed); this.root.classList.toggle('is-disabled', this.preferences.value.disabled);
-      this.root.style.setProperty('--companion-size', (this.mobileQuery.matches ? Math.min(this.preferences.value.size, 230) : this.preferences.value.size) + 'px');
-      this.avatar.setAttribute('aria-label', this.preferences.value.disabled ? '重新启用蓝女仆看板娘' : collapsed ? '打开蓝女仆看板娘' : '与蓝女仆看板娘互动');
-      if (!this.mobileQuery.matches && this.preferences.value.position) this.place(this.preferences.value.position.x, this.preferences.value.position.y);
+      const mobile = this.mobileQuery.matches, collapsed = this.isCollapsed();
+      this.root.classList.toggle('is-collapsed', collapsed); this.root.classList.toggle('is-disabled', this.preferences.value.disabled);
+      this.root.classList.toggle('is-tucked', mobile && this.mobileTucked);
+      this.root.style.setProperty('--companion-size', (mobile ? Math.min(this.preferences.value.size, 230) * .5 : this.preferences.value.size) + 'px');
+      this.avatar.setAttribute('aria-label', this.preferences.value.disabled ? '重新启用蓝女仆看板娘' : collapsed || (mobile && this.mobileTucked) ? '打开蓝女仆看板娘' : '与蓝女仆看板娘互动');
+      if (mobile) {
+        const r = this.root.getBoundingClientRect(), v = this.viewport(), p = this.preferences.value.mobilePosition;
+        this.place(p ? v.left + 8 + p.x * Math.max(0, v.right-v.left-r.width-16) : v.left+12, p ? v.top+8+p.y*Math.max(0,v.bottom-v.top-r.height-16) : v.bottom-r.height-94);
+        if (this.mobileTucked) this.root.style.left = (this.tuckSide === 'right' ? v.right - 18 : v.left - r.width + 18) + 'px';
+      } else if (this.preferences.value.position) this.place(this.preferences.value.position.x, this.preferences.value.position.y);
       else { this.root.style.left = ''; this.root.style.top = ''; this.root.style.bottom = ''; }
-      this.syncControls();
+      this.syncControls(); if (!this.menu.hidden) this.layoutMenu();
+    }
+    layoutMenu() {
+      if (!this.mobileQuery.matches) { this.menu.style.left = ''; this.menu.style.maxHeight = ''; return; }
+      if (this.menu.hidden) return;
+      const v = this.viewport(); let r = this.root.getBoundingClientRect();
+      this.menu.style.maxHeight = Math.max(40, v.bottom-v.top-r.height-24) + 'px';
+      const height = this.menu.getBoundingClientRect().height;
+      if (r.top - v.top - 16 < height) { this.place(r.left, v.top + height + 16); r = this.root.getBoundingClientRect(); }
+      this.menu.style.maxHeight = Math.max(40, r.top-v.top-16) + 'px';
+      const width = this.menu.getBoundingClientRect().width;
+      this.menu.style.left = Math.max(v.left+8-r.left, Math.min(0, v.right-8-width-r.left)) + 'px';
     }
     syncControls() {
       if (!this.root) return;
@@ -140,16 +184,19 @@
       notice.textContent = this.manifest ? (this.manifest.voiceNotice || '看板娘语音尚未提供。') : '形象加载后检查语音资源。';
     }
     setMenu(open, restore = false) {
+      if (open && this.mobileQuery.matches && this.mobileTucked) { this.mobileTucked = false; this.apply(); }
       const wasOpen = !this.menu.hidden;
       this.menu.hidden = !open; this.more.setAttribute('aria-expanded', String(open));
       this.more.classList.toggle('is-active', open);
       if (open && !wasOpen) {
         this.syncSizeIndicator();
-        global.__ctlMotion?.bloom(this.more, this.menu, { zIndex: 0 });
+        global.dispatchEvent(new CustomEvent('blog:float-menu-open', { detail: { source: 'companion' } }));
+        if (this.mobileQuery.matches) { this.layoutMenu(); if (!this.motionQuery.matches) this.menu.animate([{opacity:0,transform:'translateY(5px) scale(.96)'},{opacity:1,transform:'none'}], {duration:220,easing:'cubic-bezier(.2,.8,.2,1)'}); }
+        else { this.menu.style.left = ''; this.menu.style.maxHeight = ''; global.__ctlMotion?.bloom(this.more, this.menu, { zIndex: 0 }); }
       } else if (!open) {
         global.__ctlMotion?.cancel(this.menu);
       }
-      if (open) this.menuItems()[0]?.focus(); else if (restore) this.more.focus();
+      if (open) this.menuItems()[0]?.focus({ preventScroll: true }); else if (restore) this.more.focus();
     }
     message(text, persistent = false) {
       clearTimeout(this.messageTimer); this.status.textContent = text; this.status.hidden = false;
@@ -191,10 +238,10 @@
     }
     syncRendering() { if (!this.renderer) return; if (document.hidden || this.inNavigation || this.isCollapsed()) this.renderer.pause(); else this.renderer.resume(this.motionQuery.matches); }
     expand(retry = false) {
-      this.mobileExpanded = true; this.preferences.update({ collapsed: false, disabled: false }); this.apply();
+      this.mobileExpanded = true; this.mobileTucked = false; this.preferences.update({ collapsed: false, disabled: false }); this.apply();
       if (this.state === 'ready' && !retry) this.syncRendering(); else if (this.state !== 'loading') this.load();
     }
-    collapse() { this.preferences.update({ collapsed: true }); this.mobileExpanded = false; this.cancelLoading(); this.voice.stop(); this.setMenu(false); this.apply(); this.syncRendering(); }
+    collapse() { this.preferences.update({ collapsed: true }); this.mobileExpanded = false; this.cancelLoading(); this.voice.stop(); this.setMenu(false); if (this.mobileQuery.matches) this.mobileTucked = true; this.apply(); this.syncRendering(); }
     disable() { this.collapse(); this.preferences.update({ disabled: true }); this.renderer?.destroy(); this.renderer = null; this.state = 'poster'; this.root.classList.remove('is-ready'); this.apply(); }
     destroy() {
       if (this.destroyed) return;
