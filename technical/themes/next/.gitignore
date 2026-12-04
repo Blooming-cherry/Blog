@@ -13,3 +13,7 @@ source/lib/*
 !source/lib/font-awesome/
 !source/lib/anime.min.js
 !source/lib/velocity/
+# 这几个原本走 CDN，改成本地托管后需要入库（CDN 不可达时配图会整片不显示）
+!source/lib/lozad.min.js
+!source/lib/medium-zoom.min.js
+!source/lib/pangu.min.js
