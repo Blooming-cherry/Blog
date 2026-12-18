@@ -62,6 +62,11 @@
   --ctl-shadow: 0 12px 32px rgba(0,0,0,.45);
 }
 
+/* ── English homepage post descriptions: italic excerpt copy ── */
+html[data-site-lang="en"] .index.posts-expand .post-block .post-body > .post-description {
+  font-style: italic;
+}
+
 /* ── KaTeX 公式：过宽时在版心内横向滚动（居中与滚动共存）── */
 /* 说明：KaTeX 的 .katex-display 自身是 text-align:center；直接用
    text-align 居中 + overflow 在超宽时会把左端推到滚动区外，
