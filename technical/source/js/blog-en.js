@@ -7,7 +7,7 @@
   const normLang = value => /^zh(?:[-_]|$)/i.test(value || '')
     ? 'zh-CN'
     : /^en(?:[-_]|$)/i.test(value || '') ? 'en' : null;
-  const lang = normLang(params.get('lang')) || normLang(html.lang) || 'zh-CN';
+  const lang = normLang(params.get('lang')) || normLang(html.dataset.siteLang) || normLang(html.lang) || 'zh-CN';
   const en = lang === 'en';
   const toggle = document.getElementById('lang-toggle');
   const notice = document.getElementById('en-notice');
@@ -218,11 +218,13 @@
       if (!ui) throw new Error('English interface data unavailable');
       pageMap = page || Object.create(null);
       html.lang = 'en';
+      html.dataset.siteLang = 'en';
       translateDocument();
       ready = true;
       html.classList.remove('blog-en-pending');
     } catch (error) {
       html.lang = 'zh-CN';
+      html.dataset.siteLang = 'zh';
       html.classList.remove('blog-en-pending');
       if (notice) {
         notice.hidden = false;
@@ -238,6 +240,7 @@
     loadPage().then(page => {
       pageMap = page || Object.create(null);
       html.lang = 'en';
+      html.dataset.siteLang = 'en';
       translateDocument();
       if (wrap) wrap.style.visibility = '';
     }).catch(() => {
