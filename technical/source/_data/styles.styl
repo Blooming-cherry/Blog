@@ -1,3 +1,30 @@
+/* ── Blog English switch notice ── */
+#en-notice {
+  width: fit-content;
+  max-width: min(92%, 720px);
+  margin: 14px auto 0;
+  padding: 6px 14px;
+  border: 1px solid rgba(0,0,0,.12);
+  border-radius: 999px;
+  color: var(--text-color);
+  background: rgba(255,255,255,.55);
+  font-size: 12px;
+  line-height: 1.6;
+  text-align: center;
+}
+#en-notice a {
+  margin-left: .45em;
+  color: var(--link-color, #2f63e8);
+  text-decoration: underline;
+}
+.darkmode--activated #en-notice {
+  background: rgba(255,255,255,.06);
+  border-color: rgba(255,255,255,.14);
+}
+@media (max-width: 768px) {
+  #en-notice { border-radius: 14px; padding: 7px 12px; }
+}
+
 /* ── Fix: Chinese font priority for post body, ensures em-dash renders correctly ── */
 .post-body {
   font-family: "Microsoft YaHei", "PingFang SC", Lato, sans-serif;

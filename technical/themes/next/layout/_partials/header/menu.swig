@@ -29,6 +29,9 @@
         </a>
       </li>
     {%- endif %}
+    <li class="menu-item menu-item-lang">
+      <a role="button" id="lang-toggle" href="?lang=en" data-i18n-skip translate="no" aria-label="Switch to English">EN</a>
+    </li>
   </ul>
 {%- endif %}
 </nav>
