@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="{{ config.language }}">
 <head>
+  <script>
+  (function(){var q='',s='';try{q=new URLSearchParams(location.search).get('lang')||''}catch(e){}try{s=localStorage.getItem('adaydream-blog-lang')||''}catch(e){}var n=/^zh(?:[-_]|$)/i.test(q)?'zh-CN':/^en(?:[-_]|$)/i.test(q)?'en':/^zh(?:[-_]|$)/i.test(s)?'zh-CN':/^en(?:[-_]|$)/i.test(s)?'en':/^zh(?:[-_]|$)/i.test(navigator.language||'')?'zh-CN':'en';if(/^(zh|en)(?:[-_]|$)/i.test(q)){try{localStorage.setItem('adaydream-blog-lang',n)}catch(e){}}document.documentElement.lang=n;if(n==='en'){document.documentElement.classList.add('blog-en-pending');setTimeout(function(){if(document.documentElement.classList.contains('blog-en-pending')){document.documentElement.classList.remove('blog-en-pending');document.documentElement.lang='zh-CN'}},5000)}})();
+  </script>
+  <style>html.blog-en-pending body{visibility:hidden}</style>
   {{ partial('_partials/head/head.swig', {}, {cache: theme.cache.enable}) }}
   {% include '_partials/head/head-unique.swig' %}
   {{- next_inject('head') }}
@@ -23,6 +27,7 @@
       <div class="main-inner">
         <div class="content-wrap">
           {% include '_partials/header/sub-menu.swig' %}
+          <div id="en-notice" hidden translate="no" data-i18n-skip role="note">Machine-translated from Chinese. Code, formulas and quoted terms are left as written. <a id="en-original" href="?lang=zh">Original</a></div>
           <div class="content {% block class %}{% endblock %}">
             {% block content %}{% endblock %}
           </div>

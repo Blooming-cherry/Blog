@@ -1,3 +1,7 @@
+<!-- ADAYDREAM blog: English version and channel metrics -->
+<script src="/js/blog-en.js?v=20261218"></script>
+<script src="/js/ad-metrics.js?v=20261218"></script>
+
 <!-- Arknights credit -->
 <script>
 (function(){

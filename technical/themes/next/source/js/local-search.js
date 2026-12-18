@@ -11,6 +11,9 @@ document.addEventListener('DOMContentLoaded', () => {
     searchPath = 'search.xml';
   } else if (searchPath.endsWith('json')) {
     isXml = false;
+    if (/^en(?:[-_]|$)/i.test(document.documentElement.lang || '')) {
+      searchPath = searchPath.replace(/[^/]*$/, 'search-en.json');
+    }
   }
   const input = document.querySelector('.search-input');
   const resultContent = document.getElementById('search-result');

@@ -28,7 +28,7 @@ jobs:
         run: npm ci
 
       - name: Build Hexo
-        run: npx hexo generate
+        run: npm run build
 
       - name: Deploy to cloud server
         run: |
