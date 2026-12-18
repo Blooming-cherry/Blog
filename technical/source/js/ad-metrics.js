@@ -18,8 +18,9 @@ if(!source)source=shared?'share':external?Object.entries(known).find(([host])=>r
 if(!list.includes(source))source='other'
 if(!['launch','launch_zh','launch_en','profile','organic','share','newyear','test'].includes(campaign))campaign=shared?'share':'organic'
 const scope=source+'/'+campaign
+const siteLang=()=>{const v=document.documentElement.dataset.siteLang||document.documentElement.lang||'';return String(v).toLowerCase().startsWith('en')?'en':'zh'}
 let done=new Set(prior&&prior.source===source&&prior.campaign===campaign&&Date.now()-prior.time<1800000?prior.done:[])
-function count(ev,lang=document.documentElement.lang){
+function count(ev,lang=siteLang()){
  if(done.has(ev))return
  done.add(ev)
  try{sessionStorage.setItem(store,JSON.stringify({time:Date.now(),source,campaign,done:[...done]}))}catch{}
@@ -34,11 +35,11 @@ if(blog){
 }else{
  const a=document.querySelector('#toBlog')
  function href(){
- let en=document.documentElement.lang==='en'
+ let en=siteLang()==='en'
  a.textContent=en?'Read my blog ↗':'读我的博客 ↗'
  a.href='https://blog.adaydream.cn/?lang='+(en?'en':'zh')+'&utm_source='+source+'&utm_campaign='+campaign+'&utm_medium=jelly'
  }
- href();new MutationObserver(href).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
+ href();new MutationObserver(href).observe(document.documentElement,{attributes:true,attributeFilter:['data-site-lang']})
  a.addEventListener('click',()=>count('blog_click'))
  document.addEventListener('DOMContentLoaded',()=>count('visit'),{once:true})
 }

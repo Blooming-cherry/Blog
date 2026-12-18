@@ -11,7 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
     searchPath = 'search.xml';
   } else if (searchPath.endsWith('json')) {
     isXml = false;
-    if (/^en(?:[-_]|$)/i.test(document.documentElement.lang || '')) {
+    if (/^en(?:[-_]|$)/i.test(document.documentElement.dataset.siteLang || document.documentElement.lang || '')) {
       searchPath = searchPath.replace(/[^/]*$/, 'search-en.json');
     }
   }
