@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "build": "hexo generate && node tools/build-en-search.mjs",
+    "build": "hexo generate --force && node tools/build-en-search.mjs && node tools/journal/build.cjs",
     "check:mobile-runtime": "node tools/check-mobile-runtime.mjs",
     "clean": "hexo clean",
     "deploy": "hexo deploy",
