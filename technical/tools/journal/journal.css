@@ -13,8 +13,8 @@ html{scrollbar-gutter:stable;height:auto}body{min-height:100vh;height:auto;overf
 #mouseTrail{position:fixed;inset:0;pointer-events:none;z-index:998}
 #mast{padding:clamp(66px,10vh,102px) 16px 0;text-align:center}
 #mast .brand{display:inline-flex;align-items:center;background:#222;color:#fff;border:none;min-height:36px;padding:0 38px}
-#mast .site-title{font:400 23px/1.48 var(--song);letter-spacing:.04em;margin:0}
-#mast .site-subtitle{color:var(--soft);font:13px/1.65 var(--ui);letter-spacing:.06em;margin:12px 0 0}
+#mast .site-title{margin:0}
+#mast .site-subtitle{color:var(--soft);margin:12px 0 0}
 #commands{position:fixed;top:var(--nav-top);right:var(--nav-right);display:flex;align-items:center;gap:1px;z-index:1290;color:var(--ink)}
 #commands .trigger{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;transition:background .14s}
 #commands .trigger:hover,#commands .trigger[aria-expanded=true]{background:var(--wash)}
@@ -61,17 +61,17 @@ body.scrolled #commands{background:var(--paper);border-radius:24px;box-shadow:0 
 #page{width:min(800px,calc(100% - 96px));margin:clamp(64px,8.6vh,102px) auto 86px}
 #page .post-block{margin:0 auto;padding:0;max-width:100%;text-align:center}
 #page .post-header{margin:0 auto}
-#page .post-title{margin:0 auto;font:400 28px/1.42 var(--song);letter-spacing:.045em;color:var(--text-color)}
+#page .post-title{margin:0 auto;color:var(--text-color)}
 #page .post-title-link{padding:2px 0;max-width:100%}
 #page .post-title-link:before{height:1px}
-#page .post-meta{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;align-items:center;margin:10px 0 0;font:13px/1.8 var(--ui);color:var(--soft);font-variant-numeric:tabular-nums;letter-spacing:.01em}
+#page .post-meta{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;align-items:center;margin:10px 0 0;font-size:12px;line-height:1.8;color:var(--soft);font-variant-numeric:tabular-nums;letter-spacing:normal}
 #page .post-meta time{border:none;cursor:inherit}
 #page .post-meta span{display:inline-flex;gap:6px;align-items:center}
 #page .post-meta .glyph{width:14px;height:14px}
 #page .post-eof{width:112px;margin:clamp(57px,7.5vh,97.5px) auto;background:#aaa;height:1px}
-#page .itemText{max-width:min(100%,36em);font:17px/1.95 "Microsoft YaHei","PingFang SC",sans-serif;color:var(--text-color);margin:21px auto 0;text-align:center;text-wrap:pretty}
-#page .poetry{font:17px/1.95 var(--song);letter-spacing:.025em}
-#page .post-button{margin:28px auto 0}#page .post-button .btn{padding:2px 18px;font-size:15px}
+#page .itemText{max-width:min(100%,36em);font:16px/2 "Microsoft YaHei","PingFang SC",sans-serif;color:var(--text-color);margin:21px auto 0;text-align:center;text-wrap:pretty}
+@media(min-width:1200px){#page .itemText,#page .readhead p.desc,#page .post-button{font-size:18px}}
+#page .post-button{margin:28px auto 0}#page .post-button .btn{padding:2px 18px}
 #page .expanded .itemText{margin-top:35px;text-align:left;max-width:none}
 #page .expanded .post-eof{margin:62px auto;width:56px;background:var(--rule)}
 #page .expanded .subline{color:var(--soft);font:15px/1.65 var(--ui);margin:9px 0 0}
@@ -89,13 +89,13 @@ body.scrolled #commands{background:var(--paper);border-radius:24px;box-shadow:0 
 #page .tagsRow{display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:center}
 #page .tagsRow a{border:0;padding:5px 0}#page .tagsRow a[aria-current]{text-decoration:underline;text-underline-offset:6px}
 #page .readhead{text-align:center;margin:0 0 46px}
-#page .readhead h1{margin:15px auto 9px;font:400 clamp(31px,3vw,40px)/1.4 var(--song);overflow-wrap:anywhere}
-#page .readhead h1.latin{font-family:Georgia,"Times New Roman",serif;letter-spacing:-.025em;font-size:clamp(32px,4.2vw,54px)}
-#page .readhead p{margin:6px 0;font:16px/1.75 var(--ui);color:var(--soft)}
-#page .readhead .desc{font:17px/1.87 var(--song);color:var(--text-color);margin:18px auto;max-width:35em}
+#page .readhead h1{margin:15px auto 9px;font-weight:400;font-size:27px;overflow-wrap:anywhere}
+#page .readhead p{margin:6px 0;font-size:16px;color:var(--soft)}
+#page .readhead .desc{font:16px/2 "Microsoft YaHei","PingFang SC",sans-serif;color:var(--text-color);margin:18px auto;max-width:35em}
 #page .smallBack{display:inline-flex;align-items:center;gap:7px;font-size:14px;border:0;min-height:42px}
 #page .smallBack .glyph{width:17px}
-#page .paperBody{font-size:var(--read-size);line-height:2.02;overflow-wrap:anywhere}
+@media(max-width:1199px){:root{--read-size:16px}}
+#page .paperBody{font-size:var(--read-size);line-height:2;overflow-wrap:anywhere}
 #page .paperBody h1,#page .paperBody h2,#page .paperBody h3,#page .paperBody h4,#page .paperBody h5{scroll-margin-top:45px;text-align:left;overflow-wrap:anywhere}
 #page .paperBody img{height:auto;max-width:100%;cursor:zoom-in;margin:1.35em auto;display:block}
 #page .paperBody iframe{width:100%;height:500px;border:0}
@@ -151,20 +151,17 @@ body.scrolled #commands{background:var(--paper);border-radius:24px;box-shadow:0 
  html{scrollbar-gutter:auto}
  #mast{padding:72px 8px 0}
  #mast .brand{padding:2px clamp(8px,5vw,26px);max-width:100%;min-height:32px}
- #mast .site-title{font-size:clamp(17px,5vw,21px);letter-spacing:.025em}
- #mast .site-subtitle{font-size:12px;margin-top:10px}
+ #mast .site-subtitle{margin-top:10px}
  #commands{top:10px;right:10px}
  #drop{padding:7px 10px;max-height:calc(100dvh - 85px)}
  #drop nav a,#drop .pref,#drop .feed a{min-height:44px}
  #drop .pair button{height:34px}
  #page{margin:52px auto 76px;width:calc(100% - 42px)}
- #page .post-title{font-size:24px}
- #page .post-meta{font-size:12px;margin-top:6px;gap:3px 10px}
- #page .itemText,#page .poetry{font-size:16px;line-height:1.85;margin-top:17px}
+ #page .post-meta{line-height:1.9;margin-top:6px;gap:3px 10px}
+ #page .itemText{margin-top:17px}
  #page .post-eof{margin:54px auto;width:76px}
  #page .expanded .post-eof{margin:50px auto;width:38px}
  #page .entry{gap:3px;grid-template-columns:1fr;padding:15px 0}
- #page .readhead h1{font-size:27px}#page .readhead .desc{font-size:16px}
  #page .readhead{margin-bottom:30px}
  #page .listing h2{font-size:24px}
  #page .reading-tools{gap:13px}
@@ -174,7 +171,6 @@ body.scrolled #commands{background:var(--paper);border-radius:24px;box-shadow:0 
  #info .site-author-image{width:94px;height:94px}
  #info .outbound,#social,#friends{gap:17px 4px}
  #info #contentsBox button{padding-block:12px}
- #page .paperBody{line-height:1.95}
  #page .paperBody img{max-height:none}
 }
 @media(prefers-reduced-motion:no-preference){
@@ -190,11 +186,9 @@ body.scrolled #commands{background:var(--paper);border-radius:24px;box-shadow:0 
 @media(max-width:767px){
  #page:has(.paperBody){width:calc(100% - 50px)}
  #page .paperBody{word-break:normal}
- #page .readhead h1.latin{font-size:clamp(28px,7.55vw,38px)}
 }
-html[lang="en"] #mast .site-title{font-family:Georgia,"Times New Roman",serif;letter-spacing:.01em}
 html[lang="en"] #mast .brand{padding:6px 25px}
-html[lang="en"] #page .itemText{font-family:Georgia,"Times New Roman",serif;font-style:italic}
+html[lang="en"] #page .itemText{font-style:italic}
 #page .readhead .autoLang{font-size:13px;color:var(--soft)}
 #page .autoLang button{text-decoration:underline;text-underline-offset:3px}
 #page .paperBody .found{background:rgba(221,165,72,.14);box-shadow:-3px 0 #d5a250;scroll-margin-top:44px}
