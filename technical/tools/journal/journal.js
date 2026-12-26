@@ -183,7 +183,9 @@ function reader(p){
 }
 function applySize(){
  const mobile=innerWidth<=767
- document.documentElement.style.setProperty('--read-size',(mobile?[15,17,20]:[16,18,21])[prefs.size]+'px')
+ const sizes=mobile?[15,16,20]:[16,18,21]
+ if(prefs.size===1)document.documentElement.style.removeProperty('--read-size')
+ else document.documentElement.style.setProperty('--read-size',sizes[prefs.size]+'px')
  $$('[data-size-index]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.sizeIndex)===prefs.size)))
 }
 function prepareReader(){
