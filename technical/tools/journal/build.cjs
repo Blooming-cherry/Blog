@@ -69,8 +69,13 @@ function buildBody(file,route,item){
  const m=lookup(route)
  if(file.includes('c-linked-list-guide')){
   const code=D.getInnerHTML(body)
-  save('linked-list.html','<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data:">'+code)
-  item.extra=true
+  const title=String(item.title??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))
+  const standalone='<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data:"><title>'+title+'</title></head><body>'+code+'</body></html>'
+  save('linked-list.html',standalone)
+  const canonical=path.join(root,route.replace(/^\//,''))
+  fs.mkdirSync(path.dirname(canonical),{recursive:true})
+  fs.writeFileSync(canonical,standalone)
+  item.extra=route
  }
  clean(body,route)
  item.html=D.getInnerHTML(body).trim()
@@ -156,7 +161,7 @@ function publish(f,start){
  fs.writeFileSync(path.join(root,f),html)
 }
 pages.forEach((f,i)=>publish(f,i?'blog-'+(i+1):'blog'))
-for(const p of data)publish(p.link.slice(cleanRoot.length+1)+(p.kind==='blog'?'index.html':''),p.kind==='read'?'read':p.key)
+for(const p of data)if(!p.extra)publish(p.link.slice(cleanRoot.length+1)+(p.kind==='blog'?'index.html':''),p.kind==='read'?'read':p.key)
 publish('vibecoding/index.html','logs')
 publish('archives/index.html','archive')
 for(const pathName of ['categories','tags']){

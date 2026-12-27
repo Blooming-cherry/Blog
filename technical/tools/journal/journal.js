@@ -158,7 +158,7 @@ function listing(rows,label,grouped=true){
  let month=''
  return '<div class="listing"><h2>'+esc(label)+'</h2>'+rows.map(p=>{
   const when=p.date.slice(0,7),item=grouped&&when!==month?'<h3>'+when+'</h3>':'';month=when
-  return item+'<a class="entry" href="#'+route(p)+'"><time>'+p.date+'</time><span><b>'+esc(title(p))+'</b>'+(p.kind==='logs'&&desc(p)?'<small>'+esc(desc(p))+'</small>':'')+'</span></a>'
+  return item+'<a class="entry" href="'+esc(p.extra||'#'+route(p))+'"><time>'+p.date+'</time><span><b>'+esc(title(p))+'</b>'+(p.kind==='logs'&&desc(p)?'<small>'+esc(desc(p))+'</small>':'')+'</span></a>'
  }).join('')+'</div>'
 }
 function tagPage(){
@@ -169,10 +169,10 @@ function tagPage(){
 function backName(back){return t(back==='logs'?'日志':back==='archive'?'归档':back.startsWith('tags')?'标签':'博客')}
 function reader(p){
  const group=p.kind==='logs'?logs:p.kind==='blog'?blog:[special],i=group.indexOf(p)
- const prev=group[i-1],next=group[i+1],link=p=>'<a href="#'+route(p)+'">'+esc(title(p))+'</a>'
+ const prev=group[i-1],next=group[i+1],link=p=>'<a href="'+esc(p.extra||'#'+route(p))+'">'+esc(title(p))+'</a>'
  const paper=p.kind==='read'
  const back=paper?'blog':returnRoute
- const content=p.extra?'<iframe sandbox="allow-scripts" title="C 语言链表学习笔记" src="/journal-ui/linked-list.html" style="height:80vh"></iframe>':prefs.en&&p.en?p.en:p.html
+ const content=prefs.en&&p.en?p.en:p.html
  return '<article><header class="readhead">'+(paper?'<span class="smallBack">'+t('选读')+'</span>':'<a class="smallBack" href="#'+back+'">'+icon('back')+backName(back)+'</a>')+
  '<h1 class="'+(paper?'latin':'')+'">'+esc(title(p))+'</h1>'+(subtitle(p)?'<p>'+esc(subtitle(p))+'</p>':'')+meta(p,true)+
  (p.kind==='blog'&&desc(p)?'<p class="desc">'+esc(desc(p))+'</p>':'')+
@@ -232,6 +232,8 @@ function render(){
 function jump(){
  const dest=location.hash.slice(1)
  const next=/^(?:post-\d+|log-\d+|blog(?:-\d+)?|read|logs|archive|tags(?:-\d+)?)$/.test(dest)?dest:document.body.dataset.start||'blog'
+ const extraTarget=data.find(p=>route(p)===next)?.extra
+ if(extraTarget){location.replace(extraTarget);return}
  if(active===null&&current&&current!=='read')returnRoute=current
  const old=current
  current=next
@@ -268,11 +270,11 @@ function results(){
  }
  matches.sort((a,b)=>a.priority-b.priority)
  for(const {p,descText} of matches){
-  const a=document.createElement('a');a.href='#'+route(p)
+  const a=document.createElement('a');a.href=p.extra||'#'+route(p)
   const i=descText.toLowerCase().indexOf(fold)
   const highlighted=i<0?esc(descText):esc(descText.slice(0,i))+'<mark>'+esc(descText.slice(i,i+q.length))+'</mark>'+esc(descText.slice(i+q.length))
   a.innerHTML='<b>'+esc(title(p))+'</b><small>'+t({read:'选读',logs:'日志',blog:'博客'}[p.kind])+'　'+p.date+'</small><p>'+highlighted+'</p>'
-  a.onclick=()=>{searchToken=q}
+  if(!p.extra)a.onclick=()=>{searchToken=q}
   list.append(a)
  }
  if(!matches.length)list.innerHTML='<p class="nohits">'+t('未找到相关内容，请换一个关键词。','No matches. Try a different word.')+'</p>'
