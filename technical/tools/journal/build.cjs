@@ -67,11 +67,11 @@ function buildBody(file,route,item){
  const page=doc(file),body=cl(page,'post-body')
  if(!body)throw Error(file)
  const m=lookup(route)
- if(file.includes('c-linked-list-guide')){
+ if(file.startsWith('vibecoding/')&&fs.existsSync(path.join(site,'source',file))){
   const code=D.getInnerHTML(body)
   const title=String(item.title??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))
   const standalone='<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data:"><title>'+title+'</title></head><body>'+code+'</body></html>'
-  save('linked-list.html',standalone)
+  if(file==='vibecoding/2026-07-12-c-linked-list-guide.html')save('linked-list.html',standalone)
   const canonical=path.join(root,route.replace(/^\//,''))
   fs.mkdirSync(path.dirname(canonical),{recursive:true})
   fs.writeFileSync(canonical,standalone)
