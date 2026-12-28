@@ -1,10 +1,13 @@
 <!doctype html>
-<html lang="zh-CN"><head>
+<html lang="zh-CN" data-scheme="Muse"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <title>“松花酿酒，春水煎茶”</title>
 <link rel="icon" href="favicon.png">
-<link rel="stylesheet" href="next.css"><style>@@PALETTE@@</style>
+<link rel="stylesheet" data-next="Muse" href="next.css">
+<link rel="stylesheet" data-next="Mist" href="next-Mist.css" media="not all">
+<link rel="stylesheet" data-next="Pisces" href="next-Pisces.css" media="not all">
+<link rel="stylesheet" data-next="Gemini" href="next-Gemini.css" media="not all"><style>@@PALETTE@@</style>
 <link rel="stylesheet" href="math/katex.min.css">
 <link rel="stylesheet" href="journal.css">
 <link rel="stylesheet" href="music/music.css">
@@ -33,12 +36,14 @@
 </defs></svg>
 <div class="headband"></div>
 <canvas id="mouseTrail" aria-hidden="true" hidden></canvas>
-<header id="mast">
+<header id="mast"><div id="mastInner"><div id="brandBox">
  <div class="site-meta">
-  <a href="#blog" class="brand" id="journalHome"><h1 class="site-title">“松花酿酒，春水煎茶”</h1></a>
+  <a href="#blog" class="brand" id="journalHome"><span class="logo-line-before"><i></i></span><h1 class="site-title">“松花酿酒，春水煎茶”</h1><span class="logo-line-after"><i></i></span></a>
   <p class="site-subtitle" id="subline">来一杯春季特调的毛峰芽尖</p>
  </div>
-</header>
+ </div>
+ <nav class="site-nav" id="schemeNav" hidden><ul class="menu main-menu"></ul></nav>
+</div></header>
 <div class="commands" id="commands">
  <button id="searchOpen" aria-controls="finder" aria-expanded="false" aria-label="搜索" class="trigger"><svg class="glyph"><use href="#i-find"/></svg></button>
  <div id="hoverSpace">
@@ -52,8 +57,13 @@
    <section aria-labelledby="prefs"><div class="presetline"><h2 id="prefs" data-t="个性化"></h2>
     <div class="pair"><button data-mode="quiet" data-t="极简"></button><button data-mode="all" data-t="完整"></button></div>
    </div>
+   <div class="presetline themeLine"><h2 id="themeLabel" data-t="主题"></h2>
+    <div class="pair segment themeChoices" role="group" aria-labelledby="themeLabel">
+     <button>Muse</button><button>Mist</button><button>Pisces</button><button>Gemini</button>
+    </div>
+   </div>
    <div class="presetline"><h2 id="textSize" data-t="正文字号"></h2>
-    <div class="pair readerSize" role="group" aria-labelledby="textSize"><button data-size-index="0" data-t="小"></button><button data-size-index="1" data-t="中"></button><button data-size-index="2" data-t="大"></button></div>
+    <div class="pair segment readerSize" role="group" aria-labelledby="textSize"><button data-size-index="0" data-t="小"></button><button data-size-index="1" data-t="中"></button><button data-size-index="2" data-t="大"></button></div>
    </div>
    <div id="toggles"></div>
    </section>
@@ -67,9 +77,7 @@
  <div class="searchbox"><svg class="glyph"><use href="#i-find"/></svg><input type="search" id="query" placeholder="搜索" autocomplete="off" maxlength="90" aria-label="搜索全文"><button aria-label="关闭" id="searchClose"><svg class="glyph"><use href="#i-x"/></svg></button></div>
  <div id="results"></div>
 </section>
-<main id="page" tabindex="-1"></main>
-<footer id="foot"><span>© 2026　奶油苏打和冕型灯</span><small>Hexo　·　NexT.Muse</small></footer>
-<button id="infoOpen" aria-controls="info" aria-expanded="false" aria-label="更多信息"><span><svg class="glyph"><use href="#i-bars"/></svg></span></button>
+<div id="layout"><main id="page" tabindex="-1"></main>
 <aside id="info" class="sidebar" aria-label="更多信息" hidden>
  <div class="switches"><button id="contentsTab" data-t="文章目录" hidden></button><button id="profileTab" data-t="站点概览"></button></div>
  <div id="contentsBox" hidden></div>
@@ -80,7 +88,10 @@
   <div class="outbound"><a href="https://adaydream.cn/" rel="noopener" target="_blank">ADAYDREAM ↗</a><a href="https://blog.adaydream.cn/prose/" rel="noopener" target="_blank"><span data-t="文苑"></span> ↗</a></div>
   <div id="social"></div><div id="friends"></div>
  </div>
-</aside>
+</aside></div>
+<footer><div id="foot"><span>© 2026　奶油苏打和冕型灯</span><small>Hexo　·　NexT.Muse</small></div></footer>
+<button id="infoOpen" aria-controls="info" aria-expanded="false" aria-label="更多信息"><span><svg class="glyph"><use href="#i-bars"/></svg></span></button>
+
 <div id="liveMsg" role="status"></div>
 <div id="zoomLayer" hidden><button aria-label="关闭图片" id="dismissZoom"><svg class="glyph"><use href="#i-x"/></svg></button><img alt=""></div>
 </body></html>

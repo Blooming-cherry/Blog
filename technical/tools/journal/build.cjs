@@ -106,7 +106,7 @@ for(const file of pages){
   buildBody(name+'/index.html',route,item)
  }
 }
-const tags=fs.readdirSync(path.join(root,'tags'))
+const tags=fs.readdirSync(path.join(root,'tags'),{withFileTypes:true}).filter(e=>e.isDirectory()).map(e=>e.name)
 for(const tag of tags){
  const page=doc('tags/'+tag+'/index.html')
  const label=txt(cl(page,'collection-header')).replace(/\s*标签$/,'')||(tag==='C'?'C++':tag)
@@ -147,7 +147,11 @@ save('journal.js',motion+'\n'+trail+'\n'+read(__dirname+'/journal.js'))
 
 
 const crypto=require('node:crypto')
-const rev=crypto.createHash('sha256').update(read(path.join(out,'library.js'))).update(read(path.join(out,'journal.js'))).update(read(path.join(out,'journal.css'))).digest('hex').slice(0,12)
+const cssHash=crypto.createHash('sha256')
+for(const file of ['next.css','next-Mist.css','next-Pisces.css','next-Gemini.css']){
+ cssHash.update(read(path.join(out,file)))
+}
+const rev=cssHash.update(read(__dirname+'/template.html')).update(read(path.join(out,'library.js'))).update(read(path.join(out,'journal.js'))).update(read(path.join(out,'journal.css'))).digest('hex').slice(0,12)
 const template=read(__dirname+'/template.html').replace('@@PALETTE@@',()=>palette)
  .replace(/(href|src)="((?:favicon|avatar|next|math|music|maid|library|journal)[^"]*)"/g,(_,k,name)=>k+'="/journal-ui/'+name+'?v='+rev+'"')
  .replace('</head>','<script defer src="/js/ad-metrics.js"></script></head>')
