@@ -38,7 +38,8 @@ function clean(body,link){
   if(['script','style','object','embed','noscript','link'].includes(node.name)){D.removeElement(node);continue}
   for(const k of Object.keys(a))if(/^on/i.test(k))delete a[k]
   if(node.name==='img'){
-   const v=a['data-src']||a.src,src=bundleAsset(v)
+   const v=a['data-src']||a.src
+   const src=/^data:image\/svg\+xml;base64,[A-Za-z0-9+/]+={0,2}$/.test(v)?v:bundleAsset(v)
    if(!src){missing.push(v);D.removeElement(node);continue}
    delete a['data-src'];a.src=src;a.loading='lazy';a.decoding='async'
   }
