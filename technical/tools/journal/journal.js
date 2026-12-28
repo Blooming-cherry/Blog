@@ -179,7 +179,7 @@ function reader(p){
  (prefs.en?'<p class="autoLang">'+(p.en?'Machine translation · <button id="original">中文原文</button>':'Chinese source · '+(paper?ext('https://arxiv.org/abs/1706.03762','Original paper'):'Original text'))+'</p>':'')+
  '<div class="reading-tools"><button class="navTOC">'+icon('bars')+t('文章目录')+'</button></div></header>'+
  '<div class="post-body paperBody">'+content+'</div>'+
- '<div class="sourceNote">'+ext(p.link,t('线上原文','Online version'))+'</div><nav class="prevnext">'+(prev?link(prev):'<span></span>')+(next?link(next):'<a href="#'+back+'">'+backName(back)+' →</a>')+'</nav></article>'
+ '<nav class="prevnext">'+(prev?link(prev):'<span></span>')+(next?link(next):'<a href="#'+back+'">'+backName(back)+' →</a>')+'</nav></article>'
 }
 function applySize(){
  $('.readerSize').style.setProperty('--pos',prefs.size)

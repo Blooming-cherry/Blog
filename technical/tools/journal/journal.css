@@ -191,7 +191,6 @@ html[lang="en"] #page .itemText{font-style:italic}
 #page .readhead .autoLang{font-size:13px;color:var(--soft)}
 #page .autoLang button{text-decoration:underline;text-underline-offset:3px}
 #page .paperBody .found{background:rgba(221,165,72,.14);box-shadow:-3px 0 #d5a250;scroll-margin-top:44px}
-.sourceNote{font-size:14px;margin-top:42px;color:var(--soft);text-align:right}
 
 #drop .readerSize{position:relative;border-radius:99px;touch-action:pan-y;user-select:none;isolation:isolate}
 #drop .readerSize::before{content:"";position:absolute;inset:2px auto 2px 2px;width:calc((100% - 4px)/3);border-radius:inherit;background:#161514;transform:translateX(calc(var(--pos,1)*100%));transition:transform .16s ease;pointer-events:none}
