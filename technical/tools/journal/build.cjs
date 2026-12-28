@@ -123,7 +123,7 @@ for(const n of logs.children){
   const a=each(li,'a')[0];if(!a)continue
   const file=decodeURI(a.attribs.href),sel=file==='2026-08-08-attention-is-all-you-need.html'
   if(!file.endsWith('.html')||file.includes('..'))throw Error(file)
-  const entry={kind:sel?'read':'logs',key:sel?'attention':'log-'+(++logId),title:sel?'Attention Is All You Need':txt(a),date:when,desc:txt(li).slice(txt(a).length).replace(/^\s*—\s*/,''),tags:[],sub:sel?'中文翻译':''}
+  const entry={kind:sel?'read':'logs',key:sel?'attention':file.startsWith('2026-12-28-')?'log-'+file.slice(0,-5):'log-'+(++logId),title:sel?'Attention Is All You Need':txt(a),date:when,desc:txt(li).slice(txt(a).length).replace(/^\s*—\s*/,''),tags:[],sub:sel?'中文翻译':''}
   buildBody('vibecoding/'+file,'/vibecoding/'+file,entry)
  }
 }

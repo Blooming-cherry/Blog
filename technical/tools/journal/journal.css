@@ -111,8 +111,7 @@ body.scrolled #commands{background:var(--paper);border-radius:24px;box-shadow:0 
 #page .paperBody .table-scroller table{min-width:min(100%,480px);width:max-content;max-width:130%;font-size:.91em}
 #page .paperBody .table-scroller th,#page .paperBody .table-scroller td{max-width:26em;min-width:4em}
 #page .reading-tools{display:flex;justify-content:center;flex-wrap:wrap;align-items:center;gap:16px;font-size:14px;margin:26px auto}
-#page .reading-tools button{min-height:38px;min-width:38px}#page .reading-tools [aria-pressed=true]{background:var(--btn-default-bg);color:var(--btn-default-color)}
-#page .reading-tools .readerSize{border:1px solid var(--rule);border-radius:4px;overflow:hidden;display:flex}
+#page .reading-tools button{min-height:38px;min-width:38px}#page .reading-tools[hidden]{display:none}
 #page .reading-tools .navTOC{display:inline-flex;align-items:center;gap:6px}
 #page .prevnext{margin-top:62px;padding-top:22px;border-top:1px solid var(--rule);display:flex;justify-content:space-between;gap:22px}
 #page .prevnext a{max-width:48%;border:0;line-height:1.8}
@@ -193,3 +192,10 @@ html[lang="en"] #page .itemText{font-style:italic}
 #page .autoLang button{text-decoration:underline;text-underline-offset:3px}
 #page .paperBody .found{background:rgba(221,165,72,.14);box-shadow:-3px 0 #d5a250;scroll-margin-top:44px}
 .sourceNote{font-size:14px;margin-top:42px;color:var(--soft);text-align:right}
+
+#drop .readerSize{position:relative;border-radius:99px;touch-action:pan-y;user-select:none;isolation:isolate}
+#drop .readerSize::before{content:"";position:absolute;inset:2px auto 2px 2px;width:calc((100% - 4px)/3);border-radius:inherit;background:#161514;transform:translateX(calc(var(--pos,1)*100%));transition:transform .16s ease;pointer-events:none}
+#drop .readerSize button,#drop .readerSize button:hover{position:relative;min-width:38px;background:transparent;box-shadow:none;color:#222;border-radius:99px;text-decoration:none}
+#drop .readerSize button[aria-pressed=true]{color:white;background:transparent}
+#drop .readerSize button:focus-visible{outline:2px solid #659cce;outline-offset:-2px}
+@media(prefers-reduced-motion:reduce){#drop .readerSize::before{transition:none}}

@@ -5,7 +5,7 @@ const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(
 const page=$('#page'),menu=$('#drop'),finder=$('#finder'),drawer=$('#info'),mBtn=$('#menuOpen'),iBtn=$('#infoOpen'),sBtn=$('#searchOpen'),needle=$('#query')
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const icon=id=>'<svg class="glyph" aria-hidden="true"><use href="#i-'+id+'"/></svg>'
-const nameMap={'极简':'Minimal','完整':'Full','个性化':'Preferences','分类':'Browse','博客':'Blog','日志':'Dev log','选读':'Selected reading','订阅':'Subscribe','站点概览':'Overview','文章目录':'Contents','标签':'Tags','归档':'Archive','文苑':'Prose','更多信息':'More information','看板娘':'Companion','音乐':'Music','鼠标拖尾':'Pointer trail','文章详情':'Post details','关闭':'Close','搜索':'Search','菜单':'Menu','复制订阅地址':'Copy feed URL','回到顶部':'Back to top','友情链接':'Friends','阅读全文':'Read more','副题和诗引':'Subheading & quote','搜索全文':'Search all text','前一页':'Previous page','后一页':'Next page','关闭图片':'Close image'}
+const nameMap={'正文字号':'Text size','小':'A−','中':'A','大':'A+','极简':'Minimal','完整':'Full','个性化':'Preferences','分类':'Browse','博客':'Blog','日志':'Dev log','选读':'Selected reading','订阅':'Subscribe','站点概览':'Overview','文章目录':'Contents','标签':'Tags','归档':'Archive','文苑':'Prose','更多信息':'More information','看板娘':'Companion','音乐':'Music','鼠标拖尾':'Pointer trail','文章详情':'Post details','关闭':'Close','搜索':'Search','菜单':'Menu','复制订阅地址':'Copy feed URL','回到顶部':'Back to top','友情链接':'Friends','阅读全文':'Read more','副题和诗引':'Subheading & quote','搜索全文':'Search all text','前一页':'Previous page','后一页':'Next page','关闭图片':'Close image'}
 const key='next-local-journal-v2',defaults={en:false,maid:false,music:false,trail:false,details:false,size:1}
 let prefs={...defaults},pin=false,hoverTimer,delay,notice,active=null,toc=[],searchToken='',current='',scrollPositions={},returnRoute='blog',focusFrom=null
 try{prefs={...defaults,...JSON.parse(localStorage.getItem(key)||'{}')}}catch{}
@@ -177,11 +177,12 @@ function reader(p){
  '<h1 class="'+(paper?'latin':'')+'">'+esc(title(p))+'</h1>'+(subtitle(p)?'<p>'+esc(subtitle(p))+'</p>':'')+meta(p,true)+
  (p.kind==='blog'&&desc(p)?'<p class="desc">'+esc(desc(p))+'</p>':'')+
  (prefs.en?'<p class="autoLang">'+(p.en?'Machine translation · <button id="original">中文原文</button>':'Chinese source · '+(paper?ext('https://arxiv.org/abs/1706.03762','Original paper'):'Original text'))+'</p>':'')+
- '<div class="reading-tools"><button class="navTOC">'+icon('bars')+t('文章目录')+'</button><div class="readerSize">'+[t('小','A−'),t('中','A'),t('大','A+')].map((size,n)=>'<button data-size-index="'+n+'" aria-pressed="'+(n===prefs.size)+'">'+size+'</button>').join('')+'</div></div></header>'+
+ '<div class="reading-tools"><button class="navTOC">'+icon('bars')+t('文章目录')+'</button></div></header>'+
  '<div class="post-body paperBody">'+content+'</div>'+
  '<div class="sourceNote">'+ext(p.link,t('线上原文','Online version'))+'</div><nav class="prevnext">'+(prev?link(prev):'<span></span>')+(next?link(next):'<a href="#'+back+'">'+backName(back)+' →</a>')+'</nav></article>'
 }
 function applySize(){
+ $('.readerSize').style.setProperty('--pos',prefs.size)
  const mobile=innerWidth<=767
  const sizes=mobile?[15,16,20]:[16,18,21]
  if(prefs.size===1)document.documentElement.style.removeProperty('--read-size')
@@ -191,7 +192,7 @@ function applySize(){
 function prepareReader(){
  toc=$$('.paperBody :is(h1,h2,h3,h4,h5,h6)').filter(e=>e.textContent.trim())
  const min=Math.min(...toc.map(h=>Number(h.tagName[1])))
- $('#contentsTab').hidden=!toc.length;$('.navTOC').hidden=!toc.length
+ $('#contentsTab').hidden=!toc.length;$('.reading-tools').hidden=!toc.length
  $('#contentsBox').replaceChildren()
  toc.forEach((h,i)=>{
   const btn=document.createElement('button');btn.textContent=h.textContent.trim()
@@ -200,7 +201,6 @@ function prepareReader(){
   $('#contentsBox').append(btn)
  })
  $('.navTOC').onclick=()=>showInfo(true)
- $$('[data-size-index]').forEach(btn=>btn.onclick=()=>{prefs.size=Number(btn.dataset.sizeIndex);save();applySize()})
  applySize()
  if($('#original'))$('#original').onclick=()=>changePreference('en')
  $$('.paperBody table').forEach(table=>{if(!table.closest('.highlight,.table-scroller')){const wrap=document.createElement('div');wrap.className='table-scroller';table.before(wrap);wrap.append(table)}})
@@ -231,7 +231,7 @@ function render(){
 }
 function jump(){
  const dest=location.hash.slice(1)
- const next=/^(?:post-\d+|log-\d+|blog(?:-\d+)?|read|logs|archive|tags(?:-\d+)?)$/.test(dest)?dest:document.body.dataset.start||'blog'
+ const next=/^(?:post-\d+|log-[a-z0-9-]+|blog(?:-\d+)?|read|logs|archive|tags(?:-\d+)?)$/.test(dest)?dest:document.body.dataset.start||'blog'
  const extraTarget=data.find(p=>route(p)===next)?.extra
  if(extraTarget){location.replace(extraTarget);return}
  if(active===null&&current&&current!=='read')returnRoute=current
@@ -319,5 +319,30 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('hashchange',jump)
 window.addEventListener('resize',()=>{applySize();scrollState()})
 if('scrollRestoration' in history)history.scrollRestoration='manual'
-switchUI();applyWidgets();jump()
+const sizesBar=$('.readerSize')
+function chooseSize(n){
+ prefs.size=Math.max(0,Math.min(2,n))
+ save();applySize()
+}
+function slideSize(e){
+ const box=sizesBar.getBoundingClientRect()
+ chooseSize(Math.floor(3*(e.clientX-box.left)/box.width))
+}
+sizesBar.onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0)return
+ sizesBar.setPointerCapture(e.pointerId)
+ slideSize(e)
+}
+sizesBar.onpointermove=e=>{if(sizesBar.hasPointerCapture(e.pointerId))slideSize(e)}
+sizesBar.onpointerup=e=>{if(sizesBar.hasPointerCapture(e.pointerId))slideSize(e)}
+sizesBar.onclick=e=>{
+ const b=e.target.closest('[data-size-index]')
+ if(b)chooseSize(Number(b.dataset.sizeIndex))
+}
+sizesBar.onkeydown=e=>{
+ if(!['ArrowLeft','ArrowRight'].includes(e.key))return
+ e.preventDefault();chooseSize(prefs.size+(e.key==='ArrowRight'?1:-1))
+ sizesBar.children[prefs.size].focus()
+}
+switchUI();applySize();applyWidgets();jump()
 })()

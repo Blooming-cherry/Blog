@@ -55,10 +55,6 @@ window.matchMedia('(min-width: 769px) and (hover: hover) and (pointer: fine)').m
 - 两个 profile 在点击前的 audio.src 都连续为 null，音频请求为 0；点击后线上恢复位置约为手机 12.70 秒、桌面 12.55 秒，随后暂停切歌没有新的音频请求。
 - `npm run build`、`node --check tools/check-mobile-runtime.mjs`、`git diff --check` 均通过。
 
-## 发布与边界
+## 发布
 
 修复提交为 `01d9b239c71a7c1ae4a147a360827672ee61b97d`，提交说明 `fix: stop mobile Live2D resource leak`，GitHub Actions `Deploy Hexo Blog` 运行号 `35326057497` 于 2026-09-18 完成，Checkout、Node 24、npm ci、Hexo build、rsync deploy 全部成功。整个过程没有重启或 reload Nginx，也没有改动 DNS、PM2、证书或凭据，部署完全沿用现有 GitHub Actions 静态发布流程。发布后，用与本地相同的 Edge/CDP 脚本直接测试公开 URL，退出码为 0。
-
-需要写清楚的是，这次修复只覆盖 Hexo 主站和文章页。`/prose/` 是单独部署的 Three.js 应用，不在本次修复范围内，也不应理解为已经被处理。自动化证据来自 Edge/Chromium 的移动仿真，不能等价替代所有 iOS Safari 和低内存 Android 真机。
-
-所以结论可以这样表述：本次问题对应的可复现资源泄漏已经消除，生产回归通过；真机覆盖仍是剩余验证边界。它不承诺“所有手机 100% 永不闪退”，但至少把主站上可重复观察到的移动端桌面特效加载、Live2D/PJAX 累积、监听器累积和零交互音频加载路径，逐条变成了测试里看得见的零。
